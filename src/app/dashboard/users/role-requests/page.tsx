@@ -63,7 +63,7 @@ export default function RoleChangeRequestsPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">
-            Role Change Requests
+            Role change requests
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             Review and approve requests from users to change their account role.

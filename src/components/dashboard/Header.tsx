@@ -25,15 +25,16 @@ export function Header() {
           />
           <input
             type="search"
-            placeholder="search"
-            className="w-48 rounded-full lg:w-64 border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+            aria-label="Search dashboard"
+            placeholder="Search dashboard…"
+            className="w-48 rounded-lg lg:w-64 border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <ThemeToggle />
         <button
           type="button"
           aria-label="Notifications"
-          className="text-gray-500 hover:text-gray-700"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-gray-700"
         >
           <Bell size={18} />
         </button>

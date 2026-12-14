@@ -30,8 +30,9 @@ const navItems = [
     href: "/dashboard/users",
     icon: UsersIcon,
     subItems: [
-      { label: "Role Change Requests", href: "/dashboard/users/role-requests" },
-      { label: "Election Observers", href: "/dashboard/users/observers" },
+      { label: "All users", href: "/dashboard/users" },
+      { label: "Role change requests", href: "/dashboard/users/role-requests" },
+      { label: "Election observers", href: "/dashboard/users/observers" },
     ],
   },
   { label: "Messages", href: "/dashboard/messages", icon: MessagesIcon },
@@ -97,7 +98,7 @@ export function Sidebar() {
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-gray-200 bg-surface transition-transform duration-200",
           mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full",
           // Tablet and up: always-visible column, collapsible to icons.
-          "md:static md:z-auto md:min-h-screen md:shrink-0 md:translate-x-0 md:overflow-visible md:shadow-none md:transition-[width]",
+          "md:static md:z-auto md:min-h-screen md:shrink-0 md:translate-x-0 md:overflow-visible md:shadow-none md:transition-none",
           collapsed ? "md:w-16" : "md:w-56"
         )}
       >
@@ -146,14 +147,15 @@ export function Sidebar() {
               !collapsed &&
               !!subItems?.length &&
               (pathname === href || pathname.startsWith(href + "/"));
-            const active = pathname === href;
+            const active = pathname === href || (href === "/dashboard/users" && pathname.startsWith(href + "/"));
             return (
               <div key={href}>
                 <Link
                   href={href}
                   title={collapsed ? label : undefined}
+                  aria-current={pathname === href && !subItems ? "page" : undefined}
                   className={cn(
-                    "flex items-center rounded-md py-2 text-sm transition-colors",
+                    "flex items-center rounded-lg py-2.5 text-sm transition-colors",
                     collapsed ? "justify-center px-2" : "gap-3 px-3",
                     active
                       ? "bg-blue-50 text-primary font-medium"
@@ -171,15 +173,16 @@ export function Sidebar() {
                     ))}
                 </Link>
                 {sectionOpen && (
-                  <div className="mt-1 space-y-1 pl-9">
+                  <div className="ml-5 mt-1 space-y-1 border-l border-gray-200 pl-3">
                     {subItems.map((sub) => (
                       <Link
                         key={sub.href}
                         href={sub.href}
+                        aria-current={pathname === sub.href ? "page" : undefined}
                         className={cn(
-                          "block rounded-md px-3 py-1.5 text-sm transition-colors",
+                          "block rounded-lg px-3 py-2 text-sm transition-colors duration-100",
                           pathname === sub.href
-                            ? "text-primary font-medium"
+                            ? "bg-blue-50 text-primary font-semibold"
                             : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                         )}
                       >

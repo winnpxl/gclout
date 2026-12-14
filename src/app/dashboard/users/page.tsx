@@ -71,7 +71,7 @@ export default function UsersPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">
-            User Management
+            All users
           </h1>
           <p className="mt-1 text-sm text-gray-500">
             View and manage existing user accounts and permissions.
