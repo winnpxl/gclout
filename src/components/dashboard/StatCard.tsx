@@ -19,11 +19,11 @@ interface StatCardProps {
 export function StatCard({ label, value, change, up, icon }: StatCardProps) {
   const Icon = icons[icon];
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface p-4">
+    <div className="rounded-xl border border-gray-200 bg-surface p-4 shadow-xs sm:p-5">
       <div className="text-sm text-gray-500">{label}</div>
       <div className="mt-2 flex items-center justify-between">
-        <span className="text-2xl font-semibold text-gray-900">{value}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-primary">
+        <span className="text-2xl font-semibold tabular-nums tracking-tight text-gray-900">{value}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-primary">
           <Icon size={16} />
         </span>
       </div>

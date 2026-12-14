@@ -50,29 +50,62 @@ body {
   color: var(--foreground);
 }
 
-/* Page transition: slide + fade in on every route change.
-   Animates `left` on a relatively-positioned element rather than `transform`:
-   `position: relative` does NOT create a containing block for fixed-position
-   descendants, so the app's `fixed inset-0` modals keep anchoring to the
-   viewport even mid-animation. A transform would break that. */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    left: 28px;
-  }
-  to {
-    opacity: 1;
-    left: 0;
-  }
+/* Shared interaction and typography defaults. Navigation stays instant. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
-.page-transition {
-  position: relative;
-  animation: page-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+
+@theme {
+  --color-gray-50: #f7f8fa;
+  --color-gray-100: #eef0f3;
+  --color-gray-200: #e2e5ea;
+  --color-gray-500: #647084;
+  --color-gray-900: #182230;
 }
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled), select {
+  cursor: pointer;
+}
+
+button {
+  transition: color 150ms ease, background-color 150ms ease,
+    border-color 150ms ease, transform 120ms var(--ease-out);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .page-transition {
-    animation: none;
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
+  button:active:not(:disabled) { transform: none; }
 }
 
 /* Placeholder for the petition rich-text editor */
@@ -105,4 +138,52 @@ body {
 .petition-editor a {
   color: #2563eb;
   text-decoration: underline;
+}
+
+/* Settings uses the existing surface, neutral and primary tokens throughout. */
+.settings-panel > div > h2,
+.settings-panel > div > div:first-child h2 {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+.settings-page input:not([type="checkbox"]):not([type="file"]),
+.settings-page select {
+  min-height: 2.625rem;
+}
+.settings-page input[type="checkbox"] {
+  accent-color: var(--color-primary);
+}
+.settings-page input,
+.settings-page select,
+.settings-page textarea {
+  transition: border-color 100ms ease, box-shadow 100ms ease;
+}
+.settings-page input:disabled {
+  cursor: not-allowed;
+}
+.settings-page .settings-tabs button:active {
+  transform: none;
+}
+.settings-page .settings-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin-top: 1rem;
+}
+.settings-panel table {
+  font-variant-numeric: tabular-nums;
+}
+.settings-panel th {
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .settings-page input:not(:disabled):hover,
+  .settings-page select:hover {
+    border-color: var(--color-gray-400);
+  }
+}
+@media (max-width: 640px) {
+  .settings-panel button.bg-primary {
+    min-height: 2.75rem;
+  }
 }

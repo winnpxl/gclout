@@ -38,7 +38,7 @@ const tabs = [
 ] as const;
 
 const fieldInput =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary";
+  "w-full rounded-lg border border-gray-200 bg-surface shadow-xs px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary";
 
 function FormRow({
   label,
@@ -110,9 +110,9 @@ function UploadDropzone({
 
 function SaveBar({ onSave, saved }: { onSave: () => void; saved: boolean }) {
   return (
-    <div className="flex items-center justify-end gap-3 pt-5">
+    <div className="settings-savebar flex items-center justify-end gap-3 border-t border-gray-200 bg-surface py-4">
       {saved && (
-        <span className="flex items-center gap-1 text-sm text-green-600">
+        <span role="status" className="flex items-center gap-1 text-sm text-green-600">
           <Check size={14} /> Saved
         </span>
       )}
@@ -597,7 +597,7 @@ function RoleManagementTab() {
 
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-gray-900">Roles list</h2>
           <p className="mt-0.5 text-sm text-gray-500">
@@ -614,8 +614,8 @@ function RoleManagementTab() {
         </button>
       </div>
 
-      <div className="mt-5 rounded-xl border border-gray-200 bg-surface">
-        <table className="w-full">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-gray-200 bg-surface">
+        <table className="w-full min-w-[640px]">
           <thead className="border-b border-gray-100 bg-gray-50/50">
             <tr>
               {["Role Name", "View users", "Edit users", "Moderate content", ""].map(
@@ -888,7 +888,7 @@ function TeamTab({
 
   return (
     <div>
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-gray-900">Team members</h2>
           <p className="mt-0.5 text-sm text-gray-500">
@@ -904,8 +904,8 @@ function TeamTab({
         </button>
       </div>
 
-      <div className="mt-5 rounded-xl border border-gray-200 bg-surface">
-        <table className="w-full">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-gray-200 bg-surface">
+        <table className="w-full min-w-[640px]">
           <thead className="border-b border-gray-100 bg-gray-50/50">
             <tr>
               <th className="w-10 px-4 py-3">
@@ -1091,8 +1091,8 @@ function BillingsSettingsTab() {
     : billingRows;
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface p-5">
-      <div className="flex items-start justify-between gap-4">
+    <div className="bg-surface">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-gray-900">
             Billing management
@@ -1101,7 +1101,7 @@ function BillingsSettingsTab() {
             Manage the billing and payment details of this user
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search
               size={14}
@@ -1130,7 +1130,7 @@ function BillingsSettingsTab() {
         </div>
       </div>
 
-      <table className="mt-4 w-full">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200"><table className="w-full min-w-[880px]">
         <thead className="border-y border-gray-100 bg-gray-50/50">
           <tr>
             <th className="w-10 px-4 py-3">
@@ -1204,7 +1204,7 @@ function BillingsSettingsTab() {
             </tr>
           )}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }
@@ -1235,8 +1235,8 @@ function Toggle({
     >
       <span
         className={cn(
-          "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all",
-          checked ? "left-[22px]" : "left-0.5"
+          "absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-150 ease-out",
+          checked ? "translate-x-5" : "translate-x-0"
         )}
       />
     </button>
@@ -1345,7 +1345,7 @@ function SecurityTab() {
 
         <div className="flex items-center justify-end gap-3 py-5">
           {saved && (
-            <span className="flex items-center gap-1 text-sm text-green-600">
+            <span role="status" className="flex items-center gap-1 text-sm text-green-600">
               <Check size={14} /> Password updated
             </span>
           )}
@@ -1461,19 +1461,37 @@ const initialTeam: TeamMember[] = [
 export default function SettingsPage() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Profile");
   const [team, setTeam] = useState(initialTeam);
+  const [visited, setVisited] = useState<Set<(typeof tabs)[number]>>(() => new Set(["Profile"]));
+  function selectTab(next: (typeof tabs)[number]) {
+    setTab(next);
+    setVisited((previous) => previous.has(next) ? previous : new Set([...previous, next]));
+  }
+  const panels = {
+    Profile: <ProfileTab />,
+    General: <GeneralTab />,
+    "Role management": <RoleManagementTab />,
+    Team: <TeamTab members={team} setMembers={setTeam} />,
+    Notifications: <NotificationsTab />,
+    Billings: <BillingsSettingsTab />,
+    Security: <SecurityTab />,
+  };
 
   return (
-    <main className="px-4 py-6 sm:px-6">
+    <main className="settings-page mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
+        <p className="mt-1 text-sm text-gray-500">Manage your account, workspace and preferences.</p>
+      </div>
       {/* Identity */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-surface p-5 shadow-xs">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-lg font-semibold text-primary">
           JA
         </span>
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold text-gray-900">
+            <h2 className="text-xl font-semibold text-gray-900">
               James Akintaro
-            </h1>
+            </h2>
             <span className="rounded-full border border-gray-200 bg-surface px-2.5 py-0.5 text-xs text-gray-600">
               Super admin
             </span>
@@ -1482,18 +1500,34 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="mt-6 flex gap-6 overflow-x-auto border-b border-gray-200">
+      {/* Tabs and panels share one continuous settings surface. */}
+      <div className="mt-6 rounded-xl border border-gray-200 bg-surface shadow-xs">
+      <div role="tablist" aria-label="Settings sections" className="settings-tabs flex gap-1 overflow-x-auto rounded-t-xl border-b border-gray-200 bg-gray-50/50 p-2 sm:px-4">
         {tabs.map((t) => (
           <button
             key={t}
             type="button"
-            onClick={() => setTab(t)}
+            role="tab"
+            id={`settings-tab-${tabs.indexOf(t)}`}
+            aria-controls={`settings-panel-${tabs.indexOf(t)}`}
+            aria-selected={tab === t}
+            tabIndex={tab === t ? 0 : -1}
+            onClick={() => selectTab(t)}
+            onKeyDown={(event) => {
+              const index = tabs.indexOf(t);
+              const target = event.key === "ArrowRight" ? (index + 1) % tabs.length
+                : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length
+                : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
+              if (target < 0) return;
+              event.preventDefault();
+              selectTab(tabs[target]);
+              document.getElementById(`settings-tab-${target}`)?.focus();
+            }}
             className={cn(
-              "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 pb-3 text-sm transition-colors",
+              "flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm transition-colors duration-100",
               tab === t
-                ? "border-primary font-medium text-primary"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                ? "bg-blue-50 font-semibold text-primary"
+                : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
             )}
           >
             {t}
@@ -1506,14 +1540,21 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      <div className="mt-6">
-        {tab === "Profile" && <ProfileTab />}
-        {tab === "General" && <GeneralTab />}
-        {tab === "Role management" && <RoleManagementTab />}
-        {tab === "Team" && <TeamTab members={team} setMembers={setTeam} />}
-        {tab === "Billings" && <BillingsSettingsTab />}
-        {tab === "Security" && <SecurityTab />}
-        {tab === "Notifications" && <NotificationsTab />}
+      <div>
+        {tabs.map((name, index) => visited.has(name) && (
+          <section
+            key={name}
+            id={`settings-panel-${index}`}
+            role="tabpanel"
+            aria-labelledby={`settings-tab-${index}`}
+            hidden={tab !== name}
+            tabIndex={0}
+            className="settings-panel rounded-b-xl p-4 sm:p-6"
+          >
+            {panels[name]}
+          </section>
+        ))}
+      </div>
       </div>
     </main>
   );
