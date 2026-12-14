@@ -1,35 +1,33 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  AlignLeft,
-  ArrowLeft,
-  AtSign,
-  Bold,
-  Building2,
-  Check,
-  ChevronDown,
-  FilePenLine,
-  Globe,
-  Heading1,
-  Heading2,
-  ImageIcon,
-  ImagePlus,
-  Italic,
-  Link2,
-  List,
-  ListOrdered,
-  ListTodo,
-  Lock,
-  Quote,
-  Search,
-  Smile,
-  Sparkles,
-  UploadCloud,
-  UserRound,
-  UserRoundCheck,
-  X,
-} from "lucide-react";
+import { TextAlignLeftIcon as AlignLeft } from "@phosphor-icons/react/dist/ssr/TextAlignLeft";
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { AtIcon as AtSign } from "@phosphor-icons/react/dist/ssr/At";
+import { TextBIcon as Bold } from "@phosphor-icons/react/dist/ssr/TextB";
+import { BuildingsIcon as Building2 } from "@phosphor-icons/react/dist/ssr/Buildings";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { NotePencilIcon as FilePenLine } from "@phosphor-icons/react/dist/ssr/NotePencil";
+import { GlobeIcon as Globe } from "@phosphor-icons/react/dist/ssr/Globe";
+import { TextHOneIcon as Heading1 } from "@phosphor-icons/react/dist/ssr/TextHOne";
+import { TextHTwoIcon as Heading2 } from "@phosphor-icons/react/dist/ssr/TextHTwo";
+import { ImageIcon as ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { ImageSquareIcon as ImagePlus } from "@phosphor-icons/react/dist/ssr/ImageSquare";
+import { TextItalicIcon as Italic } from "@phosphor-icons/react/dist/ssr/TextItalic";
+import { LinkSimpleIcon as Link2 } from "@phosphor-icons/react/dist/ssr/LinkSimple";
+import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/ssr/ListBullets";
+import { ListNumbersIcon as ListOrdered } from "@phosphor-icons/react/dist/ssr/ListNumbers";
+import { ListChecksIcon as ListTodo } from "@phosphor-icons/react/dist/ssr/ListChecks";
+import { LockSimpleIcon as Lock } from "@phosphor-icons/react/dist/ssr/LockSimple";
+import { QuotesIcon as Quote } from "@phosphor-icons/react/dist/ssr/Quotes";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { SmileyIcon as Smile } from "@phosphor-icons/react/dist/ssr/Smiley";
+import { SparkleIcon as Sparkles } from "@phosphor-icons/react/dist/ssr/Sparkle";
+import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/dist/ssr/CloudArrowUp";
+import { UserIcon as UserRound } from "@phosphor-icons/react/dist/ssr/User";
+import { UserCheckIcon as UserRoundCheck } from "@phosphor-icons/react/dist/ssr/UserCheck";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import { politicians, users } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -55,7 +53,7 @@ function EmojiPicker({ onPick }: { onPick: (emoji: string) => void }) {
         <Smile size={17} />
       </button>
       {open && (
-        <div className="absolute bottom-8 left-0 z-20 grid w-48 grid-cols-8 gap-1 rounded-xl border border-gray-200 bg-surface p-2 shadow-lg">
+        <div className="absolute bottom-8 left-0 z-20 grid w-48 grid-cols-8 gap-1 rounded-xl border border-border bg-surface p-2 shadow-lg">
           {quickEmojis.map((e) => (
             <button
               key={e}
@@ -95,7 +93,7 @@ function DurationPicker({
         {value ?? placeholder} <ChevronDown size={14} />
       </button>
       {open && (
-        <div className="absolute bottom-7 left-0 z-20 w-36 rounded-lg border border-gray-200 bg-surface py-1 shadow-lg">
+        <div className="absolute bottom-7 left-0 z-20 w-36 rounded-lg border border-border bg-surface py-1 shadow-lg">
           {pollDurations.map((d) => (
             <button
               key={d}
@@ -141,7 +139,7 @@ function WhoCanSee() {
         <Globe size={14} /> Who can see this?
       </button>
       {open && (
-        <div className="absolute left-0 z-20 mt-2 w-80 rounded-xl border border-gray-200 bg-surface p-4 shadow-lg">
+        <div className="absolute left-0 z-20 mt-2 w-80 rounded-xl border border-border bg-surface p-4 shadow-lg">
           <div className="text-sm font-semibold text-gray-900">
             Who can reply?
           </div>
@@ -248,7 +246,7 @@ function EditDescriptionPanel({
           rows={4}
           autoFocus
           title="This is alt text meant to describe or identify an element."
-          className="w-full resize-none rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full resize-none rounded-lg border border-border px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
         />
         <div className="mt-1 text-right text-xs text-gray-400">
           {text.length} / 1000
@@ -295,11 +293,11 @@ function TagPeoplePanel({
         canSave={selected.length > 0}
         onSave={() => onSave(selected)}
       />
-      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-full border border-gray-200 px-3 py-2 focus-within:ring-2 focus-within:ring-primary">
+      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-full border border-border px-3 py-2 focus-within:ring-2 focus-within:ring-primary">
         {selected.map((p) => (
           <span
             key={p.name}
-            className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-surface py-0.5 pl-1 pr-2 text-xs text-gray-800"
+            className="flex items-center gap-1.5 rounded-full border border-border bg-surface py-0.5 pl-1 pr-2 text-xs text-gray-800"
           >
             <span className="h-4 w-4 rounded-full bg-gradient-to-br from-pink-300 to-blue-300" />
             {p.name}
@@ -604,13 +602,13 @@ export function CreateContentModal({
                               prev.map((o, j) => (j === i ? e.target.value : o))
                             )
                           }
-                          className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full rounded-lg border border-border px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
                         />
                       ))}
                       <button
                         type="button"
                         onClick={() => setOptions((prev) => [...prev, ""])}
-                        className="w-full rounded-lg border border-dashed border-gray-300 px-3 py-2.5 text-left text-sm text-gray-400 hover:border-gray-400"
+                        className="w-full rounded-lg border border-dashed border-control px-3 py-2.5 text-left text-sm text-gray-400 hover:border-gray-400"
                       >
                         Add another option
                       </button>
@@ -645,7 +643,7 @@ export function CreateContentModal({
                 e.target.value = "";
               }}
             />
-            <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
+            <div className="mt-4 flex items-center justify-between border-t border-divider pt-4">
               <ComposerToolbar
                 onAddImage={() => fileInputRef.current?.click()}
                 onTogglePoll={() => setPoll(true)}
@@ -719,13 +717,13 @@ function PollQuestion({
                   prev.map((o, j) => (j === i ? e.target.value : o))
                 )
               }
-              className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-lg border border-border px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           ))}
           <button
             type="button"
             onClick={() => setOptions((prev) => [...prev, ""])}
-            className="w-full rounded-lg border border-dashed border-gray-300 px-3 py-2.5 text-left text-sm text-gray-400 hover:border-gray-400"
+            className="w-full rounded-lg border border-dashed border-control px-3 py-2.5 text-left text-sm text-gray-400 hover:border-gray-400"
           >
             Add another option
           </button>
@@ -792,10 +790,10 @@ export function CreateIntegrityPollModal({
             value={personQuery}
             onChange={(e) => setPersonQuery(e.target.value)}
             placeholder="Search for the person this poll is about..."
-            className="w-full rounded-full border border-gray-200 py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-full border border-border py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
           />
           {personResults.length > 0 && (
-            <div className="absolute z-20 mt-1 w-full rounded-lg border border-gray-200 bg-surface py-1 shadow-lg">
+            <div className="absolute z-20 mt-1 w-full rounded-lg border border-border bg-surface py-1 shadow-lg">
               {personResults.map((p) => (
                 <button
                   key={p.name}
@@ -853,7 +851,7 @@ export function CreateIntegrityPollModal({
             <span className="text-lg font-semibold text-gray-900">
               {subject.name}
             </span>
-            <span className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-surface px-3 py-1 text-xs text-gray-700">
+            <span className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs text-gray-700">
               <span aria-hidden>🇳🇬</span> {subject.title}
             </span>
           </div>
@@ -882,7 +880,7 @@ export function CreateIntegrityPollModal({
                       "flex flex-col items-center gap-2 rounded-xl border px-2 py-4 text-center",
                       rating === i
                         ? "border-primary bg-blue-50"
-                        : "border-gray-200 bg-surface hover:border-gray-300"
+                        : "border-border bg-surface hover:border-control"
                     )}
                   >
                     <span className="text-2xl" aria-hidden>
@@ -901,7 +899,7 @@ export function CreateIntegrityPollModal({
           />
         </div>
 
-        <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+        <div className="mt-6 flex items-center justify-between border-t border-divider pt-4">
           <div className="flex items-center gap-5">
             <button
               type="button"
@@ -1005,7 +1003,7 @@ export function CreatePetitionModal({
         className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-surface shadow-xl"
       >
         {/* Header with formatting toolbar */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
+        <div className="flex items-center justify-between border-b border-divider px-5 py-3">
           <h2 className="text-lg font-bold text-gray-900">Create Petition</h2>
           <div className="flex items-center gap-0.5 rounded-full bg-blue-50 px-2 py-1">
             <div className="relative">
@@ -1018,7 +1016,7 @@ export function CreatePetitionModal({
                 Style <ChevronDown size={13} />
               </button>
               {styleOpen && (
-                <div className="absolute left-0 top-9 z-20 w-36 rounded-lg border border-gray-200 bg-surface py-1 shadow-lg">
+                <div className="absolute left-0 top-9 z-20 w-36 rounded-lg border border-border bg-surface py-1 shadow-lg">
                   {styleBlocks.map((s) => (
                     <button
                       key={s.block}
@@ -1117,11 +1115,11 @@ export function CreatePetitionModal({
               </button>
             </div>
           ) : (
-            <div className="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 py-14">
+            <div className="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-control py-14">
               <button
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
-                className="flex h-12 w-12 items-center justify-center rounded-lg border border-gray-200 bg-surface text-gray-600 shadow-sm hover:bg-gray-50"
+                className="flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-surface text-gray-600 shadow-sm hover:bg-gray-50"
               >
                 <UploadCloud size={20} />
               </button>
@@ -1170,7 +1168,7 @@ export function CreatePetitionModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4">
+        <div className="flex items-center justify-between border-t border-divider px-6 py-4">
           <div className="flex items-center gap-5">
             <WhoCanSee />
             <DurationPicker
@@ -1183,7 +1181,7 @@ export function CreatePetitionModal({
             <button
               type="button"
               onClick={() => submit(true)}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-lg border border-control px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Save as draft
             </button>

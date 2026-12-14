@@ -1,21 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import {
-  BadgeCheck,
-  Ban,
-  ChevronDown,
-  FileSignature,
-  Flag,
-  LayoutGrid,
-  List,
-  MessageCircle,
-  Mic,
-  MoreHorizontal,
-  Scale,
-  Share,
-  ThumbsUp,
-} from "lucide-react";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { SignatureIcon as FileSignature } from "@phosphor-icons/react/dist/ssr/Signature";
+import { FlagIcon as Flag } from "@phosphor-icons/react/dist/ssr/Flag";
+import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/dist/ssr/SquaresFour";
+import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/ssr/ListBullets";
+import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
+import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/dist/ssr/DotsThree";
+import { ScalesIcon as Scale } from "@phosphor-icons/react/dist/ssr/Scales";
+import { ShareNetworkIcon as Share } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
+import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
 import { userPosts, type PostModeration, type UserPost } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -107,7 +105,7 @@ function PostEmbed({
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-gray-200 p-3">
+    <div className="mt-3 rounded-xl border border-border p-3">
       <div className="text-sm font-medium text-gray-900">{embed.title}</div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -159,8 +157,8 @@ function PostCard({
       className={cn(
         "flex min-w-0 flex-col",
         grid
-          ? "h-full rounded-xl border border-gray-200 p-4"
-          : "border-b border-gray-100 py-5 last:border-b-0"
+          ? "h-full rounded-xl border border-border p-4"
+          : "border-b border-divider py-5 last:border-b-0"
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -182,7 +180,7 @@ function PostCard({
               <span className="truncate text-sm font-semibold text-gray-900">
                 {author.name}
               </span>
-              <BadgeCheck size={15} className="shrink-0 fill-primary text-white" />
+              <BadgeCheck size={15} weight="fill" className="shrink-0 text-primary" />
               {post.moderation && (
                 <span
                   className={cn(
@@ -244,14 +242,14 @@ export function UserContentTab({
       : userPosts.filter((p) => p.moderation === filter);
 
   return (
-    <div className="@container mt-6 rounded-xl border border-gray-200 bg-surface px-6 py-5">
+    <div className="@container mt-6 rounded-xl border border-border bg-surface px-6 py-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-base font-semibold text-gray-900">{heading}</h3>
         <div className="flex items-center gap-2">
           <div
             role="group"
             aria-label="Post layout"
-            className="flex items-center rounded-lg border border-gray-200 p-0.5"
+            className="flex items-center rounded-lg border border-border p-0.5"
           >
             {(
               [
@@ -281,12 +279,12 @@ export function UserContentTab({
             <button
               type="button"
               onClick={() => setFilterOpen((v) => !v)}
-              className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+              className="flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
             >
               {filter} <ChevronDown size={14} className="text-gray-400" />
             </button>
             {filterOpen && (
-              <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-gray-200 bg-surface py-1 shadow-lg">
+              <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-border bg-surface py-1 shadow-lg">
                 {filters.map((f) => (
                   <button
                     key={f}

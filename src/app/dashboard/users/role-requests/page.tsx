@@ -2,18 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Ban,
-  CircleCheck,
-  ClipboardList,
-  IdCard,
-  ListFilter,
-  MoreVertical,
-  Search,
-  Upload,
-} from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { CheckCircleIcon as CircleCheck } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { ClipboardTextIcon as ClipboardList } from "@phosphor-icons/react/dist/ssr/ClipboardText";
+import { IdentificationCardIcon as IdCard } from "@phosphor-icons/react/dist/ssr/IdentificationCard";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import {
   ApplicationReviewModal,
   RejectApplicationModal,
@@ -72,13 +70,13 @@ export default function RoleChangeRequestsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Filter <ListFilter size={14} className="text-gray-500" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             <Upload size={14} className="text-gray-500" /> Export
           </button>
@@ -95,15 +93,15 @@ export default function RoleChangeRequestsPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="search"
-          className="w-full rounded-full border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-surface">
+      <div className="rounded-xl border border-border bg-surface">
         {/* Scrolls sideways when the screen is too narrow for every column. */}
         <div className="max-xl:overflow-x-auto">
           <table className="w-full">
-            <thead className="border-b border-gray-100 bg-gray-50/50">
+            <thead className="border-b border-divider bg-gray-50/50">
               <tr>
                 {["ID", "Name", "Current Role", "Requested Role", "Reason", "Date", "Status", "Actions"].map(
                   (h) => (
@@ -117,7 +115,7 @@ export default function RoleChangeRequestsPage() {
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-divider">
               {filtered.map((r, i) => (
                 <tr
                   key={r.id}
@@ -165,7 +163,7 @@ export default function RoleChangeRequestsPage() {
                       </button>
                       {menuFor === r.id && (
                         <div
-                          className={`absolute right-0 z-10 w-48 rounded-xl border border-gray-200 bg-surface py-1.5 shadow-lg ${
+                          className={`absolute right-0 z-10 w-48 rounded-xl border border-border bg-surface py-1.5 shadow-lg ${
                             // Open upwards on the last rows so the menu stays inside the table.
                             i >= filtered.length - 2 && filtered.length > 3
                               ? "bottom-7"
@@ -240,17 +238,17 @@ export default function RoleChangeRequestsPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3">
+        <div className="flex items-center justify-between border-t border-divider px-4 py-3">
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
           >
             <ArrowLeft size={14} /> Previous
           </button>
           <span className="text-sm text-gray-500">Page 1 of 1</span>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
           >
             Next <ArrowRight size={14} />
           </button>

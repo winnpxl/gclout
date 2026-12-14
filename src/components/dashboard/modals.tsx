@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertOctagon,
-  Ban,
-  Calendar,
-  ChevronDown,
-  FileText,
-  UserCog,
-  Voicemail,
-  X,
-} from "lucide-react";
+import { WarningOctagonIcon as AlertOctagon } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { CalendarBlankIcon as Calendar } from "@phosphor-icons/react/dist/ssr/CalendarBlank";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { FileTextIcon as FileText } from "@phosphor-icons/react/dist/ssr/FileText";
+import { UserGearIcon as UserCog } from "@phosphor-icons/react/dist/ssr/UserGear";
+import { VoicemailIcon as Voicemail } from "@phosphor-icons/react/dist/ssr/Voicemail";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import { cn } from "@/lib/utils";
 
 function ModalShell({
@@ -61,10 +59,10 @@ function ModalShell({
 
 const fieldLabel = "block text-sm text-gray-700 mb-1.5";
 const fieldInput =
-  "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary";
+  "w-full rounded-lg border border-control px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary";
 
 const cancelBtn =
-  "rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
+  "rounded-lg border border-control px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
 
 interface SuspendUserModalProps {
   userName: string;
@@ -162,7 +160,7 @@ export function SuspendUserModal({ userName, onClose, onConfirm }: SuspendUserMo
             type="checkbox"
             checked={permanent}
             onChange={(e) => setPermanent(e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+            className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
           />
           This is a permanent suspension
         </label>
@@ -309,7 +307,7 @@ export function ApplicationReviewModal({
             This user has requested an upgrade, kindly review and take action.
           </p>
 
-          <div className="mt-4 divide-y divide-gray-100 rounded-xl bg-gray-50 px-4">
+          <div className="mt-4 divide-y divide-divider rounded-xl bg-gray-50 px-4">
             {fields.map((f) => (
               <div key={f.label} className="flex items-center justify-between py-3">
                 <span className="text-sm text-gray-500">{f.label}</span>
@@ -322,7 +320,7 @@ export function ApplicationReviewModal({
 
           <div className="mt-3 rounded-xl bg-gray-50 p-4">
             <div className="text-xs text-gray-500">Supporting Document</div>
-            <div className="mt-2 flex items-center gap-3 rounded-lg border border-gray-200 bg-surface p-3">
+            <div className="mt-2 flex items-center gap-3 rounded-lg border border-border bg-surface p-3">
               <span className="flex h-9 w-9 items-center justify-center rounded bg-red-600 text-white">
                 <FileText size={16} />
               </span>

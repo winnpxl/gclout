@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Check,
-  ListFilter,
-  MoreVertical,
-  RefreshCw,
-  Search,
-  Upload,
-} from "lucide-react";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import {
   billingRecords,
   type BillingPaymentStatus,
@@ -29,7 +27,7 @@ function PaymentPill({ status }: { status: BillingPaymentStatus }) {
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
         status === "Paid"
           ? "bg-green-50 text-green-600 border border-green-200"
-          : "bg-gray-100 text-gray-600 border border-gray-200"
+          : "bg-gray-100 text-gray-600 border border-border"
       )}
     >
       {status === "Paid" ? <Check size={11} /> : <RefreshCw size={11} />}
@@ -51,7 +49,7 @@ export function BillingsTab() {
     : billingRecords;
 
   return (
-    <div className="mt-6 rounded-xl border border-gray-200 bg-surface p-5">
+    <div className="mt-6 rounded-xl border border-border bg-surface p-5">
       <div className="flex items-start justify-between">
         <div>
           <h3 className="text-base font-semibold text-gray-900">
@@ -72,18 +70,18 @@ export function BillingsTab() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="search"
-              className="w-56 rounded-full border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-56 rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Filter <ListFilter size={14} className="text-gray-500" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             <Upload size={14} className="text-gray-500" /> Export all
           </button>
@@ -91,13 +89,13 @@ export function BillingsTab() {
       </div>
 
       <table className="mt-4 w-full">
-        <thead className="border-y border-gray-100 bg-gray-50/50">
+        <thead className="border-y border-divider bg-gray-50/50">
           <tr>
             <th className="w-10 px-4 py-3">
               <input
                 type="checkbox"
                 aria-label="Select all billing records"
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
               />
             </th>
             {["ID", "Content Type", "Campaign Duration", "Amount", "Review Status", "Status", "Date", ""].map(
@@ -112,14 +110,14 @@ export function BillingsTab() {
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-divider">
           {rows.map((r, i) => (
             <tr key={`${r.id}-${i}`} className="hover:bg-gray-50/50">
               <td className="px-4 py-4">
                 <input
                   type="checkbox"
                   aria-label={`Select ${r.id}`}
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                 />
               </td>
               <td className="px-4 py-4 text-sm font-medium text-gray-900">

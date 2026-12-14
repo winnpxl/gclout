@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, TrendingDown, TrendingUp, Upload } from "lucide-react";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { TrendDownIcon as TrendingDown } from "@phosphor-icons/react/dist/ssr/TrendDown";
+import { TrendUpIcon as TrendingUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import {
   Bar,
   BarChart,
@@ -43,7 +46,7 @@ function fmt(d: Date) {
 
 function StatCard({ stat }: { stat: ReportStat }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface p-4">
+    <div className="rounded-xl border border-border bg-surface p-4">
       <div className="text-sm text-gray-500">{stat.label}</div>
       <div className="mt-2 text-2xl font-semibold text-gray-900">
         {stat.value}
@@ -69,8 +72,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-surface p-4">
-      <h2 className="border-b border-gray-100 pb-3 text-sm font-semibold text-gray-900">
+    <section className="rounded-xl border border-border bg-surface p-4">
+      <h2 className="border-b border-divider pb-3 text-sm font-semibold text-gray-900">
         {title}
       </h2>
       <div className="mt-4 space-y-4">{children}</div>
@@ -222,13 +225,13 @@ export default function ReportPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Choose country <ChevronDown size={14} className="text-gray-400" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             <Upload size={14} className="text-gray-500" /> Export
           </button>
@@ -236,14 +239,14 @@ export default function ReportPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-gray-200 bg-surface">
+        <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-border bg-surface">
           {ranges.map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => setRange(r)}
               className={cn(
-                "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-gray-200 last:border-r-0",
+                "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-border last:border-r-0",
                 range === r
                   ? "bg-gray-50 font-medium text-gray-900"
                   : "text-gray-600 hover:bg-gray-50"

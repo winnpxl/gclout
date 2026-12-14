@@ -1,19 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Archive,
-  Eye,
-  PenLine,
-  ShieldAlert,
-  Trash2,
-  X,
-} from "lucide-react";
+import { ArchiveIcon as Archive } from "@phosphor-icons/react/dist/ssr/Archive";
+import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
+import { PenIcon as PenLine } from "@phosphor-icons/react/dist/ssr/Pen";
+import { ShieldWarningIcon as ShieldAlert } from "@phosphor-icons/react/dist/ssr/ShieldWarning";
+import { TrashIcon as Trash2 } from "@phosphor-icons/react/dist/ssr/Trash";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import type { ContentItem } from "@/lib/mock-data";
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-gray-200 p-3">
+    <div className="rounded-xl border border-border p-3">
       <div className="text-xs text-gray-500">{label}</div>
       <div className="mt-1 text-lg font-semibold text-gray-900">{value}</div>
     </div>
@@ -124,7 +122,7 @@ export function ContentDetailsModal({
                 {item.pollOptions?.map((opt) => (
                   <div
                     key={opt.label}
-                    className="relative overflow-hidden rounded-lg border border-gray-200 px-3 py-2.5"
+                    className="relative overflow-hidden rounded-lg border border-border px-3 py-2.5"
                   >
                     <span
                       className="absolute inset-y-0 left-0 bg-blue-100"
@@ -214,7 +212,7 @@ export function ContentDetailsModal({
                 onChange={(e) => setComment(e.target.value)}
                 rows={2}
                 placeholder="Add a moderation note..."
-                className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
           ) : (
@@ -224,7 +222,7 @@ export function ContentDetailsModal({
           )}
 
           {/* Actions */}
-          <h3 className="mt-6 border-t border-gray-100 pt-4 text-sm font-semibold text-gray-900">
+          <h3 className="mt-6 border-t border-divider pt-4 text-sm font-semibold text-gray-900">
             Actions
           </h3>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">

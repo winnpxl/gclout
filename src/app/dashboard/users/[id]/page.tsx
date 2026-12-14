@@ -3,7 +3,8 @@
 import { use, useState } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Mail } from "lucide-react";
+import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+import { EnvelopeIcon as Mail } from "@phosphor-icons/react/dist/ssr/Envelope";
 import {
   SuspendUserModal,
   ReactivateUserModal,
@@ -138,12 +139,12 @@ export default function UserProfilePage({
                   {user.partyMember}
                 </span>
               ) : (
-                <span className="rounded-full border border-gray-200 bg-surface px-3 py-0.5 text-xs font-medium text-gray-700">
+                <span className="rounded-full border border-border bg-surface px-3 py-0.5 text-xs font-medium text-gray-700">
                   {role}
                 </span>
               )}
               <StatusPill status={status} />
-              <span className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-surface px-3 py-0.5 text-xs font-medium text-gray-700">
+              <span className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-0.5 text-xs font-medium text-gray-700">
                 <span aria-hidden>🇳🇬</span> {p.country}
               </span>
             </div>
@@ -153,7 +154,7 @@ export default function UserProfilePage({
           <button
             type="button"
             aria-label={`Email ${user.name}`}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-surface text-gray-500 hover:bg-gray-50"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-gray-500 hover:bg-gray-50"
           >
             <Mail size={16} />
           </button>
@@ -161,7 +162,7 @@ export default function UserProfilePage({
             <button
               type="button"
               onClick={() => setModal("suspend")}
-              className="rounded-lg border border-gray-200 bg-surface px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Suspend user
             </button>
@@ -169,7 +170,7 @@ export default function UserProfilePage({
             <button
               type="button"
               onClick={() => setModal("reactivate")}
-              className="rounded-lg border border-gray-200 bg-surface px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               Reactivate user
             </button>
@@ -196,7 +197,7 @@ export default function UserProfilePage({
       </div>
 
       {/* Tabs */}
-      <div className="mt-8 flex gap-6 border-b border-gray-200 max-md:overflow-x-auto">
+      <div className="mt-8 flex gap-6 border-b border-border max-md:overflow-x-auto">
         {tabs.map((t) => (
           <button
             key={t}
@@ -216,8 +217,8 @@ export default function UserProfilePage({
 
       {tab === "Overview" ? (
         <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-          <section className="rounded-xl border border-gray-200 bg-surface p-6">
-            <h3 className="border-b border-gray-100 pb-4 text-base font-semibold text-gray-900">
+          <section className="rounded-xl border border-border bg-surface p-6">
+            <h3 className="border-b border-divider pb-4 text-base font-semibold text-gray-900">
               Personal Information
             </h3>
             <div className="mt-2 divide-y divide-gray-50 px-3">
@@ -234,8 +235,8 @@ export default function UserProfilePage({
             </div>
           </section>
 
-          <section className="rounded-xl border border-gray-200 bg-surface p-6">
-            <h3 className="border-b border-gray-100 pb-4 text-base font-semibold text-gray-900">
+          <section className="rounded-xl border border-border bg-surface p-6">
+            <h3 className="border-b border-divider pb-4 text-base font-semibold text-gray-900">
               Other account information
             </h3>
             <div className="mt-2 divide-y divide-gray-50 px-3">

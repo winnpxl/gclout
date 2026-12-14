@@ -1,28 +1,26 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  Ban,
-  Check,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  Globe,
-  Info,
-  ListFilter,
-  Mail,
-  Monitor,
-  Moon,
-  MoreVertical,
-  Pencil,
-  RefreshCw,
-  Search,
-  Sun,
-  Trash2,
-  Upload,
-  UploadCloud,
-  X,
-} from "lucide-react";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
+import { EyeSlashIcon as EyeOff } from "@phosphor-icons/react/dist/ssr/EyeSlash";
+import { GlobeIcon as Globe } from "@phosphor-icons/react/dist/ssr/Globe";
+import { InfoIcon as Info } from "@phosphor-icons/react/dist/ssr/Info";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { EnvelopeIcon as Mail } from "@phosphor-icons/react/dist/ssr/Envelope";
+import { MonitorIcon as Monitor } from "@phosphor-icons/react/dist/ssr/Monitor";
+import { MoonIcon as Moon } from "@phosphor-icons/react/dist/ssr/Moon";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { PencilSimpleIcon as Pencil } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { SunIcon as Sun } from "@phosphor-icons/react/dist/ssr/Sun";
+import { TrashIcon as Trash2 } from "@phosphor-icons/react/dist/ssr/Trash";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/dist/ssr/CloudArrowUp";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import { Logo } from "@/components/ui/Logo";
 import { useTheme, type Theme } from "@/components/theme/ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -38,7 +36,7 @@ const tabs = [
 ] as const;
 
 const fieldInput =
-  "w-full rounded-lg border border-gray-200 bg-surface shadow-xs px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary";
+  "w-full rounded-lg border border-border bg-surface shadow-xs px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary";
 
 function FormRow({
   label,
@@ -52,7 +50,7 @@ function FormRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-gray-100 py-5">
+    <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-divider py-5">
       <div>
         <div className="flex items-center gap-1 text-sm font-medium text-gray-700">
           {label}
@@ -78,9 +76,9 @@ function UploadDropzone({
       <button
         type="button"
         onClick={() => ref.current?.click()}
-        className="flex w-full flex-col items-center rounded-xl border border-dashed border-gray-300 px-4 py-5 hover:border-gray-400"
+        className="flex w-full flex-col items-center rounded-xl border border-dashed border-control px-4 py-5 hover:border-gray-400"
       >
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-surface text-gray-500 shadow-sm">
+        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-gray-500 shadow-sm">
           <UploadCloud size={16} />
         </span>
         <span className="mt-2 text-xs">
@@ -110,7 +108,7 @@ function UploadDropzone({
 
 function SaveBar({ onSave, saved }: { onSave: () => void; saved: boolean }) {
   return (
-    <div className="settings-savebar flex items-center justify-end gap-3 border-t border-gray-200 bg-surface py-4">
+    <div className="settings-savebar flex items-center justify-end gap-3 border-t border-border bg-surface py-4">
       {saved && (
         <span role="status" className="flex items-center gap-1 text-sm text-green-600">
           <Check size={14} /> Saved
@@ -337,7 +335,7 @@ function GeneralTab() {
                 className="h-12 w-12 rounded-xl object-cover"
               />
             ) : (
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gray-200 bg-surface">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-surface">
                 <Logo className="h-8 w-8" />
               </span>
             )}
@@ -401,7 +399,7 @@ function GeneralTab() {
                 type="checkbox"
                 checked={brandReports}
                 onChange={(e) => setBrandReports(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                className="mt-0.5 h-4 w-4 rounded border-control text-primary focus:ring-primary"
               />
               <span>
                 <span className="block text-sm font-medium text-gray-800">
@@ -417,7 +415,7 @@ function GeneralTab() {
                 type="checkbox"
                 checked={brandEmails}
                 onChange={(e) => setBrandEmails(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                className="mt-0.5 h-4 w-4 rounded border-control text-primary focus:ring-primary"
               />
               <span>
                 <span className="block text-sm font-medium text-gray-800">
@@ -436,9 +434,9 @@ function GeneralTab() {
             {socialPrefixes.map((s, i) => (
               <div
                 key={s.prefix}
-                className="flex overflow-hidden rounded-lg border border-gray-300 focus-within:ring-2 focus-within:ring-primary"
+                className="flex overflow-hidden rounded-lg border border-control focus-within:ring-2 focus-within:ring-primary"
               >
-                <span className="flex items-center border-r border-gray-200 bg-gray-50 px-3 text-sm text-gray-500">
+                <span className="flex items-center border-r border-border bg-gray-50 px-3 text-sm text-gray-500">
                   {s.prefix}
                 </span>
                 <input
@@ -549,7 +547,7 @@ function CreateRoleModal({
                   type="checkbox"
                   checked={p.value}
                   onChange={(e) => p.set(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                 />
                 <span className="text-sm text-gray-800">{p.label}</span>
               </label>
@@ -560,7 +558,7 @@ function CreateRoleModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-control px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
@@ -614,9 +612,9 @@ function RoleManagementTab() {
         </button>
       </div>
 
-      <div className="mt-5 overflow-x-auto rounded-xl border border-gray-200 bg-surface">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-border bg-surface">
         <table className="w-full min-w-[640px]">
-          <thead className="border-b border-gray-100 bg-gray-50/50">
+          <thead className="border-b border-divider bg-gray-50/50">
             <tr>
               {["Role Name", "View users", "Edit users", "Moderate content", ""].map(
                 (h, i) => (
@@ -630,7 +628,7 @@ function RoleManagementTab() {
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-divider">
             {roles.map((r) => (
               <tr key={r.name} className="hover:bg-gray-50/50">
                 <td className="px-5 py-4 text-sm font-medium text-gray-900">
@@ -646,7 +644,7 @@ function RoleManagementTab() {
                         onChange={(e) =>
                           setPermission(r.name, key, e.target.checked)
                         }
-                        className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                        className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                       />
                     </td>
                   )
@@ -665,10 +663,10 @@ function RoleManagementTab() {
           </tbody>
         </table>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3">
+        <div className="flex items-center justify-between border-t border-divider px-5 py-3">
           <button
             type="button"
-            className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            className="rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
           >
             ← Previous
           </button>
@@ -700,7 +698,7 @@ function RoleManagementTab() {
           </div>
           <button
             type="button"
-            className="rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            className="rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
           >
             Next →
           </button>
@@ -845,7 +843,7 @@ function MemberModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-control px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
@@ -904,15 +902,15 @@ function TeamTab({
         </button>
       </div>
 
-      <div className="mt-5 overflow-x-auto rounded-xl border border-gray-200 bg-surface">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-border bg-surface">
         <table className="w-full min-w-[640px]">
-          <thead className="border-b border-gray-100 bg-gray-50/50">
+          <thead className="border-b border-divider bg-gray-50/50">
             <tr>
               <th className="w-10 px-4 py-3">
                 <input
                   type="checkbox"
                   aria-label="Select all team members"
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                 />
               </th>
               {["Name", "Status", "Role", "Added on", "Last active", ""].map(
@@ -927,14 +925,14 @@ function TeamTab({
               )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-divider">
             {members.map((m, i) => (
               <tr key={m.id} className="hover:bg-gray-50/50">
                 <td className="px-4 py-4">
                   <input
                     type="checkbox"
                     aria-label={`Select ${m.name}`}
-                    className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                   />
                 </td>
                 <td className="px-4 py-4">
@@ -963,7 +961,7 @@ function TeamTab({
                       "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
                       m.status === "Active"
                         ? "bg-green-50 text-green-600 border border-green-200"
-                        : "bg-gray-100 text-gray-600 border border-gray-200"
+                        : "bg-gray-100 text-gray-600 border border-border"
                     )}
                   >
                     {m.status}
@@ -1057,7 +1055,7 @@ const reviewPillStyles: Record<BillingReview, string> = {
 function PaymentPill({ status }: { status: BillingPayment }) {
   const styles: Record<BillingPayment, string> = {
     Paid: "bg-green-50 text-green-600 border border-green-200",
-    Refunded: "bg-gray-100 text-gray-600 border border-gray-200",
+    Refunded: "bg-gray-100 text-gray-600 border border-border",
     Dispute: "bg-red-50 text-red-500 border border-red-200",
   };
   const icons: Record<BillingPayment, React.ReactNode> = {
@@ -1112,32 +1110,32 @@ function BillingsSettingsTab() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="search"
-              className="w-56 rounded-full border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-56 rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Filter <ListFilter size={14} className="text-gray-500" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             <Upload size={14} className="text-gray-500" /> Export all
           </button>
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-gray-200"><table className="w-full min-w-[880px]">
-        <thead className="border-y border-gray-100 bg-gray-50/50">
+      <div className="mt-4 overflow-x-auto rounded-xl border border-border"><table className="w-full min-w-[880px]">
+        <thead className="border-y border-divider bg-gray-50/50">
           <tr>
             <th className="w-10 px-4 py-3">
               <input
                 type="checkbox"
                 aria-label="Select all billing rows"
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
               />
             </th>
             {["ID", "Payer Name", "Type", "Amount", "Review Status", "Status", "Date", ""].map(
@@ -1152,14 +1150,14 @@ function BillingsSettingsTab() {
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-divider">
           {rows.map((r) => (
             <tr key={r.id} className="hover:bg-gray-50/50">
               <td className="px-4 py-4">
                 <input
                   type="checkbox"
                   aria-label={`Select ${r.id}`}
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                 />
               </td>
               <td className="px-4 py-4 text-sm font-medium text-gray-900">
@@ -1302,7 +1300,7 @@ function SecurityTab() {
       </p>
 
       <div className="mt-4">
-        <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-gray-100 py-5">
+        <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-divider py-5">
           <span className="text-sm font-medium text-gray-700">
             Current password
           </span>
@@ -1315,7 +1313,7 @@ function SecurityTab() {
             />
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-gray-100 py-5">
+        <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-divider py-5">
           <span className="text-sm font-medium text-gray-700">New password</span>
           <div className="max-w-sm">
             <PasswordField
@@ -1329,7 +1327,7 @@ function SecurityTab() {
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-gray-100 py-5">
+        <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-divider py-5">
           <span className="text-sm font-medium text-gray-700">
             Confirm new password
           </span>
@@ -1382,10 +1380,10 @@ function SecurityTab() {
           if there is any unusual activity on your account.
         </p>
 
-        <div className="mt-4 divide-y divide-gray-100">
+        <div className="mt-4 divide-y divide-divider">
           {loginSessions.map((s) => (
             <div key={s.id} className="flex items-start gap-3 py-4">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-500">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-gray-500">
                 <Monitor size={16} />
               </span>
               <div>
@@ -1427,7 +1425,7 @@ function NotificationsTab() {
       <p className="mt-0.5 text-sm text-gray-500">
         Choose what you want to be notified about.
       </p>
-      <div className="mt-2 divide-y divide-gray-100">
+      <div className="mt-2 divide-y divide-divider">
         {prefs.map((p) => (
           <div key={p.id} className="flex items-center justify-between gap-6 py-4">
             <div>
@@ -1483,7 +1481,7 @@ export default function SettingsPage() {
         <p className="mt-1 text-sm text-gray-500">Manage your account, workspace and preferences.</p>
       </div>
       {/* Identity */}
-      <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-surface p-5 shadow-xs">
+      <div className="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-lg font-semibold text-primary">
           JA
         </span>
@@ -1492,7 +1490,7 @@ export default function SettingsPage() {
             <h2 className="text-xl font-semibold text-gray-900">
               James Akintaro
             </h2>
-            <span className="rounded-full border border-gray-200 bg-surface px-2.5 py-0.5 text-xs text-gray-600">
+            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-gray-600">
               Super admin
             </span>
           </div>
@@ -1501,8 +1499,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs and panels share one continuous settings surface. */}
-      <div className="mt-6 rounded-xl border border-gray-200 bg-surface shadow-xs">
-      <div role="tablist" aria-label="Settings sections" className="settings-tabs flex gap-1 overflow-x-auto rounded-t-xl border-b border-gray-200 bg-gray-50/50 p-2 sm:px-4">
+      <div className="mt-6 rounded-xl border border-border bg-surface shadow-xs">
+      <div role="tablist" aria-label="Settings sections" className="settings-tabs flex gap-1 overflow-x-auto rounded-t-xl border-b border-border bg-gray-50/50 p-2 sm:px-4">
         {tabs.map((t) => (
           <button
             key={t}

@@ -2,13 +2,19 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1f2328;
+  --border-default: hsl(210 15% 96%);
+  --border-subtle: hsl(210 15% 97%);
+  --border-control: hsl(210 15% 96%);
   color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-border: var(--border-default);
+  --color-divider: var(--border-subtle);
+  --color-control: var(--border-control);
 }
 
 @theme {
@@ -24,10 +30,13 @@
 }
 
 /* Dark product theme: quiet charcoal surfaces, fine rules and restrained color.
-   Keep Gclout's blue action identity and existing geometry. Light tokens above
-   and below remain unchanged; literal white stays white for button labels. */
+   Keep Gclout's blue action identity and existing geometry.
+   Literal white stays white for button labels. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --border-default: #222831;
+  --border-subtle: #1d232b;
+  --border-control: #323b46;
   --background: #0d1117;
   --foreground: #f0f3f6;
   --color-surface: #151a22;
@@ -45,7 +54,7 @@
   --chart-axis: #8b949e;
   --chart-grid: #21262d;
   --chart-tooltip: #151a22;
-  --chart-border: #30363d;
+  --chart-border: #222831;
   --chart-text: #f0f3f6;
   --chart-item: #b7c0c9;
   --theme-link: #a2daff;
@@ -206,7 +215,7 @@
 }
 :root[data-theme="dark"] .petition-editor blockquote {
   color: var(--color-gray-500);
-  border-color: var(--color-gray-300);
+  border-color: var(--border-control);
 }
 :root[data-theme="dark"] .petition-editor a {
   color: var(--theme-link);
@@ -222,13 +231,58 @@ body {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Light product palette pairs with the dark palette using identical roles. */
 @theme {
-  --color-gray-50: #f7f8fa;
-  --color-gray-100: #eef0f3;
-  --color-gray-200: #e2e5ea;
-  --color-gray-500: #647084;
-  --color-gray-900: #182230;
+  --color-gray-50: #f6f8fa;
+  --color-gray-100: #eaeef2;
+  --color-gray-200: #d1d9e0;
+  --color-gray-300: #b8c1cc;
+  --color-gray-400: #6e7781;
+  --color-gray-500: #59636e;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #252d35;
+  --color-gray-900: #1f2328;
+  --color-gray-950: #0d1117;
 }
+
+:root:not([data-theme="dark"]) {
+  --chart-axis: #59636e;
+  --chart-grid: #eaeef2;
+  --chart-tooltip: #ffffff;
+  --chart-border: hsl(210 15% 96%);
+  --chart-text: #1f2328;
+  --chart-item: #2563eb;
+}
+
+/* Light navigation shares the white page canvas. */
+:root:not([data-theme="dark"]) :where(header, #dashboard-sidebar) {
+  background-color: #ffffff;
+}
+:root:not([data-theme="dark"]) .settings-tabs {
+  background: #f6f8fa;
+}
+:root:not([data-theme="dark"]) :where(.shadow-xs, .shadow-sm) {
+  box-shadow: 0 1px 0 rgba(31, 35, 40, 0.04);
+}
+:root:not([data-theme="dark"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  background-color: #ffffff;
+}
+:root:not([data-theme="dark"]) :where(input:disabled, select:disabled, textarea:disabled) {
+  background-color: #f6f8fa;
+  color: #59636e;
+}
+:root:not([data-theme="dark"]) thead {
+  background-color: #f6f8fa;
+}
+:root:not([data-theme="dark"]) .petition-editor blockquote {
+  border-color: var(--border-default);
+  color: #59636e;
+}
+:root:not([data-theme="dark"]) .petition-editor:empty::before {
+  color: #6e7781;
+}
+
 
 body {
   -webkit-font-smoothing: antialiased;

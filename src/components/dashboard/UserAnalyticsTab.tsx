@@ -10,7 +10,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { BadgeCheck, MessageCircle, Share, ThumbsUp, Upload } from "lucide-react";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { ShareNetworkIcon as Share } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
+import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
 import { userAnalytics } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
@@ -41,14 +45,14 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
   return (
     <div className="mt-6 space-y-4">
       <div className="flex items-center justify-end gap-2">
-        <div className="inline-flex rounded-md border border-gray-200 bg-surface">
+        <div className="inline-flex rounded-md border border-border bg-surface">
           {ranges.map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => setRange(r)}
               className={cn(
-                "px-3 py-1.5 text-sm border-r border-gray-200 last:border-r-0",
+                "px-3 py-1.5 text-sm border-r border-border last:border-r-0",
                 range === r
                   ? "bg-gray-50 font-medium text-gray-900"
                   : "text-gray-600 hover:bg-gray-50"
@@ -64,7 +68,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
         />
         <button
           type="button"
-          className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+          className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
         >
           <Upload size={14} className="text-gray-500" /> Export
         </button>
@@ -74,7 +78,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
         {stats.map((s) => (
           <div
             key={s.label}
-            className="rounded-xl border border-gray-200 bg-surface p-4"
+            className="rounded-xl border border-border bg-surface p-4"
           >
             <div className="text-sm text-gray-500">{s.label}</div>
             <div className="mt-2 text-2xl font-semibold text-gray-900">
@@ -84,7 +88,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
         ))}
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-surface p-4">
+      <div className="rounded-xl border border-border bg-surface p-4">
         <h3 className="text-base font-semibold text-gray-900">
           Daily Activity Pattern
         </h3>
@@ -124,7 +128,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
-        <section className="rounded-xl border border-gray-200 bg-surface p-5 lg:col-span-2">
+        <section className="rounded-xl border border-border bg-surface p-5 lg:col-span-2">
           <h3 className="text-base font-semibold text-gray-900">
             Governance Participation
           </h3>
@@ -132,7 +136,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
             {governance.map((g) => (
               <div
                 key={g.label}
-                className="rounded-xl border border-gray-200 p-4"
+                className="rounded-xl border border-border p-4"
               >
                 <div className="text-sm text-gray-500">{g.label}</div>
                 <div className="mt-2 text-2xl font-semibold text-gray-900">
@@ -171,7 +175,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
                     <span className="text-sm font-semibold text-gray-900">
                       {author.name}
                     </span>
-                    <BadgeCheck size={15} className="fill-primary text-white" />
+                    <BadgeCheck size={15} weight="fill" className="text-primary" />
                   </div>
                   <div className="text-xs text-gray-500">{author.title}</div>
                 </div>
@@ -192,7 +196,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
           </div>
         </section>
 
-        <section className="rounded-xl border border-gray-200 bg-surface p-5">
+        <section className="rounded-xl border border-border bg-surface p-5">
           <h3 className="text-base font-semibold text-gray-900">
             Security Status
           </h3>
