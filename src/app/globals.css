@@ -23,26 +23,193 @@
     monospace;
 }
 
-/* Dark theme: remap the neutral palette so the whole app flips consistently.
-   Accent/semantic colors (blue, green, red, amber, purple) are left alone so
-   status pills and solid buttons keep their meaning and contrast. */
+/* Dark product theme: quiet charcoal surfaces, fine rules and restrained color.
+   Keep Gclout's blue action identity and existing geometry. Light tokens above
+   and below remain unchanged; literal white stays white for button labels. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0b0f17;
-  --foreground: #f5f8fc;
+  --background: #0d1117;
+  --foreground: #f0f3f6;
+  --color-surface: #151a22;
+  --color-gray-50: #0d1117;
+  --color-gray-100: #1c232d;
+  --color-gray-200: #30363d;
+  --color-gray-300: #484f58;
+  --color-gray-400: #8b949e;
+  --color-gray-500: #a4aea6;
+  --color-gray-600: #b7c0c9;
+  --color-gray-700: #d1d9e0;
+  --color-gray-800: #e6edf3;
+  --color-gray-900: #f0f3f6;
+  --color-gray-950: #ffffff;
+  --chart-axis: #8b949e;
+  --chart-grid: #21262d;
+  --chart-tooltip: #151a22;
+  --chart-border: #30363d;
+  --chart-text: #f0f3f6;
+  --chart-item: #b7c0c9;
+  --theme-link: #a2daff;
+  --theme-focus: #58a6ff;
+  --theme-glow: rgba(140, 147, 251, 0.08);
+  --color-blue-50: #14263e;
+  --color-blue-100: #14263e;
+  --color-blue-200: #294d73;
+  --color-blue-300: #79b8ff;
+  --color-blue-400: #79b8ff;
+  --color-blue-500: #79b8ff;
+  --color-blue-600: #79b8ff;
+  --color-blue-700: #79b8ff;
+  --color-blue-800: #79b8ff;
+  --color-blue-900: #79b8ff;
+  --color-green-50: #102a20;
+  --color-green-100: #102a20;
+  --color-green-200: #24583a;
+  --color-green-300: #7ee787;
+  --color-green-400: #7ee787;
+  --color-green-500: #7ee787;
+  --color-green-600: #7ee787;
+  --color-green-700: #7ee787;
+  --color-green-800: #7ee787;
+  --color-green-900: #7ee787;
+  --color-red-50: #321b20;
+  --color-red-100: #321b20;
+  --color-red-200: #71383e;
+  --color-red-300: #ff9b9b;
+  --color-red-400: #ff9b9b;
+  --color-red-500: #ff9b9b;
+  --color-red-600: #ff9b9b;
+  --color-red-700: #ff9b9b;
+  --color-red-800: #ff9b9b;
+  --color-red-900: #ff9b9b;
+  --color-amber-50: #302514;
+  --color-amber-100: #302514;
+  --color-amber-200: #675029;
+  --color-amber-300: #eac56b;
+  --color-amber-400: #eac56b;
+  --color-amber-500: #eac56b;
+  --color-amber-600: #eac56b;
+  --color-amber-700: #eac56b;
+  --color-amber-800: #eac56b;
+  --color-amber-900: #eac56b;
+  --color-purple-50: #281e39;
+  --color-purple-100: #281e39;
+  --color-purple-200: #543d73;
+  --color-purple-300: #d2a8ff;
+  --color-purple-400: #d2a8ff;
+  --color-purple-500: #d2a8ff;
+  --color-purple-600: #d2a8ff;
+  --color-purple-700: #d2a8ff;
+  --color-purple-800: #d2a8ff;
+  --color-purple-900: #d2a8ff;
+  --color-rose-50: #321e2b;
+  --color-rose-100: #321e2b;
+  --color-rose-200: #6b3850;
+  --color-rose-300: #f6a8c9;
+  --color-rose-400: #f6a8c9;
+  --color-rose-500: #f6a8c9;
+  --color-rose-600: #f6a8c9;
+  --color-rose-700: #f6a8c9;
+  --color-rose-800: #f6a8c9;
+  --color-rose-900: #f6a8c9;
+  --color-teal-50: #142c2c;
+  --color-teal-100: #142c2c;
+  --color-teal-200: #2b5857;
+  --color-teal-300: #7edbd1;
+  --color-teal-400: #7edbd1;
+  --color-teal-500: #7edbd1;
+  --color-teal-600: #7edbd1;
+  --color-teal-700: #7edbd1;
+  --color-teal-800: #7edbd1;
+  --color-teal-900: #7edbd1;
+  --color-orange-50: #302116;
+  --color-orange-100: #302116;
+  --color-orange-200: #69462a;
+  --color-orange-300: #ffb77c;
+  --color-orange-400: #ffb77c;
+  --color-orange-500: #ffb77c;
+  --color-orange-600: #ffb77c;
+  --color-orange-700: #ffb77c;
+  --color-orange-800: #ffb77c;
+  --color-orange-900: #ffb77c;
+  --color-yellow-50: #2d2815;
+  --color-yellow-100: #2d2815;
+  --color-yellow-200: #62562b;
+  --color-yellow-300: #e3d17b;
+  --color-yellow-400: #e3d17b;
+  --color-yellow-500: #e3d17b;
+  --color-yellow-600: #e3d17b;
+  --color-yellow-700: #e3d17b;
+  --color-yellow-800: #e3d17b;
+  --color-yellow-900: #e3d17b;
+  --color-indigo-50: #20243c;
+  --color-indigo-100: #20243c;
+  --color-indigo-200: #434c79;
+  --color-indigo-300: #b1baff;
+  --color-indigo-400: #b1baff;
+  --color-indigo-500: #b1baff;
+  --color-indigo-600: #b1baff;
+  --color-indigo-700: #b1baff;
+  --color-indigo-800: #b1baff;
+  --color-indigo-900: #b1baff;
+  --color-emerald-50: #102b24;
+  --color-emerald-100: #102b24;
+  --color-emerald-200: #245c4a;
+  --color-emerald-300: #7ee2b8;
+  --color-emerald-400: #7ee2b8;
+  --color-emerald-500: #7ee2b8;
+  --color-emerald-600: #7ee2b8;
+  --color-emerald-700: #7ee2b8;
+  --color-emerald-800: #7ee2b8;
+  --color-emerald-900: #7ee2b8;
+  --color-cyan-50: #142b35;
+  --color-cyan-100: #142b35;
+  --color-cyan-200: #2b566c;
+  --color-cyan-300: #8bd5f0;
+  --color-cyan-400: #8bd5f0;
+  --color-cyan-500: #8bd5f0;
+  --color-cyan-600: #8bd5f0;
+  --color-cyan-700: #8bd5f0;
+  --color-cyan-800: #8bd5f0;
+  --color-cyan-900: #8bd5f0;
+}
 
-  --color-surface: #151b26; /* elevated: cards, sidebar, header, inputs */
-
-  --color-gray-50: #0b0f17; /* app background / subtle fills */
-  --color-gray-100: #1e2733; /* hover fills, chips */
-  --color-gray-200: #2b3644; /* borders, dividers */
-  --color-gray-300: #3a4859; /* input borders, stronger dividers */
-  --color-gray-400: #6b7a8d; /* muted icons, placeholders */
-  --color-gray-500: #97a4b6; /* secondary text */
-  --color-gray-600: #b6c1d0; /* body text */
-  --color-gray-700: #d3dae4; /* strong body text */
-  --color-gray-800: #e7ecf2; /* headings */
-  --color-gray-900: #f5f8fc; /* primary headings / highest-contrast text */
+:root[data-theme="dark"] :where(header, #dashboard-sidebar) {
+  background-color: #0d1117;
+}
+:root[data-theme="dark"] .text-primary {
+  color: var(--theme-link);
+}
+:root[data-theme="dark"] :where(.bg-primary, button.bg-blue-600, button.bg-blue-700) {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="dark"] .hover\:bg-blue-700:hover {
+    background-color: #1d4ed8;
+  }
+}
+:root[data-theme="dark"] :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--theme-focus);
+}
+:root[data-theme="dark"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea, .petition-editor) {
+  background-color: #0d1117;
+  color: var(--foreground);
+}
+:root[data-theme="dark"] :where(.shadow-xs, .shadow-sm) {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="dark"] .settings-tabs {
+  background: linear-gradient(110deg, var(--theme-glow), transparent 70%), #0d1117;
+}
+:root[data-theme="dark"] .petition-editor::before {
+  color: var(--color-gray-400);
+}
+:root[data-theme="dark"] .petition-editor blockquote {
+  color: var(--color-gray-500);
+  border-color: var(--color-gray-300);
+}
+:root[data-theme="dark"] .petition-editor a {
+  color: var(--theme-link);
 }
 
 body {
