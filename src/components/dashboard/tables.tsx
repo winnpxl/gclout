@@ -1,4 +1,6 @@
-import { ArrowLeft, ArrowRight, MoreVertical } from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
 import {
   awaitingReview,
   topCampaigns,
@@ -40,7 +42,7 @@ function Pagination() {
     <div className="flex items-center justify-between gap-2 px-4 py-3">
       <button
         type="button"
-        className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+        className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
       >
         <ArrowLeft size={14} /> Previous
       </button>
@@ -72,7 +74,7 @@ function Pagination() {
       </div>
       <button
         type="button"
-        className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+        className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
       >
         Next <ArrowRight size={14} />
       </button>
@@ -85,13 +87,13 @@ const td = "px-4 py-3 text-sm text-gray-700";
 
 export function AwaitingReviewTable() {
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface">
+    <div className="rounded-xl border border-border bg-surface">
       <h3 className="px-4 pt-4 pb-2 text-sm font-semibold text-gray-900">
         Awaiting Review
       </h3>
       <div className="max-xl:overflow-x-auto">
         <table className="w-full">
-          <thead className="border-y border-gray-100">
+          <thead className="border-y border-divider">
             <tr>
               <th className={th}>ID</th>
               <th className={th}>Author</th>
@@ -136,13 +138,13 @@ export function AwaitingReviewTable() {
 
 export function TopCampaignsTable() {
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface">
+    <div className="rounded-xl border border-border bg-surface">
       <h3 className="px-4 pt-4 pb-2 text-sm font-semibold text-gray-900">
         Top Performing Campaigns
       </h3>
       <div className="max-xl:overflow-x-auto">
         <table className="w-full">
-          <thead className="border-y border-gray-100">
+          <thead className="border-y border-divider">
             <tr>
               <th className={th}>Campaign</th>
               <th className={th}>Type</th>

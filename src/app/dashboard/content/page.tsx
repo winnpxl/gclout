@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ListFilter, Search } from "lucide-react";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { ContentDetailsModal } from "@/components/dashboard/ContentDetailsModal";
 import { contentItems, type ContentItem } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 const statusStyles: Record<string, string> = {
   Active: "bg-green-50 text-green-600 border border-green-200",
   "Under review": "bg-amber-50 text-amber-600 border border-amber-200",
-  Closed: "bg-gray-100 text-gray-600 border border-gray-200",
+  Closed: "bg-gray-100 text-gray-600 border border-border",
 };
 
 function SearchBar({
@@ -33,12 +34,12 @@ function SearchBar({
           value={query}
           onChange={(e) => onChange(e.target.value)}
           placeholder="search"
-          className="w-full rounded-full border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
       <button
         type="button"
-        className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+        className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
       >
         Filter <ListFilter size={14} className="text-gray-500" />
       </button>
@@ -96,7 +97,7 @@ export default function ContentManagementPage() {
             {results.map((r) => (
               <div
                 key={r.id}
-                className="flex flex-col rounded-xl border border-gray-200 bg-surface p-4"
+                className="flex flex-col rounded-xl border border-border bg-surface p-4"
               >
                 <h3 className="text-sm font-semibold text-gray-900">
                   {r.title}
@@ -155,7 +156,7 @@ export default function ContentManagementPage() {
           </div>
 
           {results.length === 0 && (
-            <div className="rounded-xl border border-gray-200 bg-surface py-16 text-center text-sm text-gray-500">
+            <div className="rounded-xl border border-border bg-surface py-16 text-center text-sm text-gray-500">
               No content matches &ldquo;{query}&rdquo;
             </div>
           )}

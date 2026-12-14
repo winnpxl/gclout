@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import {
-  BadgeCheck,
-  MessageCircle,
-  Mic,
-  MoreHorizontal,
-  Plus,
-  ThumbsUp,
-} from "lucide-react";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
+import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/dist/ssr/DotsThree";
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
 import {
   CreateContentModal,
   CreateIntegrityPollModal,
@@ -67,7 +65,7 @@ function PollCard({
               "relative w-full overflow-hidden rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
               voted === i
                 ? "border-primary text-gray-900"
-                : "border-gray-200 text-gray-800 hover:border-primary hover:bg-blue-50"
+                : "border-border text-gray-800 hover:border-primary hover:bg-blue-50"
             )}
           >
             {voted !== null && (
@@ -169,7 +167,7 @@ export default function YourPostsPage() {
             <Plus size={15} /> Create content
           </button>
           {menuOpen && (
-            <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-gray-200 bg-surface py-1 shadow-lg">
+            <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-border bg-surface py-1 shadow-lg">
               <button
                 type="button"
                 onClick={() => {
@@ -205,7 +203,7 @@ export default function YourPostsPage() {
         </div>
       </div>
 
-      <div className="flex gap-6 border-b border-gray-200">
+      <div className="flex gap-6 border-b border-border">
         {tabs.map((t) => (
           <button
             key={t.kind}
@@ -223,13 +221,13 @@ export default function YourPostsPage() {
         ))}
       </div>
 
-      <div className="max-w-3xl rounded-xl border border-gray-200 bg-surface px-6 py-4">
+      <div className="max-w-3xl rounded-xl border border-border bg-surface px-6 py-4">
         <h3 className="text-sm font-semibold text-gray-900">All posts</h3>
         <div>
           {posts.map((post) => (
             <article
               key={post.id}
-              className="border-b border-gray-100 py-5 last:border-b-0"
+              className="border-b border-divider py-5 last:border-b-0"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -237,14 +235,14 @@ export default function YourPostsPage() {
                   <img
                     src="/images/logo.png"
                     alt="G-clout"
-                    className="h-10 w-10 shrink-0 rounded-full border border-gray-100 object-contain p-1"
+                    className="h-10 w-10 shrink-0 rounded-full border border-divider object-contain p-1"
                   />
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-sm font-semibold text-gray-900">
                         G-clout
                       </span>
-                      <BadgeCheck size={15} className="fill-primary text-white" />
+                      <BadgeCheck size={15} weight="fill" className="text-primary" />
                     </div>
                     <div className="text-xs text-gray-500">
                       Official platform account

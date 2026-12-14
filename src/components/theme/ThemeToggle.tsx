@@ -1,6 +1,7 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
+import { MoonIcon as Moon } from "@phosphor-icons/react/dist/ssr/Moon";
+import { SunIcon as Sun } from "@phosphor-icons/react/dist/ssr/Sun";
 import { useTheme } from "./ThemeProvider";
 
 export function ThemeToggle() {

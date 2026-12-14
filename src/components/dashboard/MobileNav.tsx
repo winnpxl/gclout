@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { ListIcon as Menu } from "@phosphor-icons/react/dist/ssr/List";
 
 /**
  * Shared open/closed state for the sidebar drawer on small screens

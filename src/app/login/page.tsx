@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
+import { EyeSlashIcon as EyeOff } from "@phosphor-icons/react/dist/ssr/EyeSlash";
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ type Step = "email" | "password";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputClasses = cn(
-  "w-full px-3 py-2 border border-gray-300 rounded text-sm bg-surface",
+  "w-full px-3 py-2 border border-control rounded text-sm bg-surface",
   "text-gray-900 caret-gray-900",
   "placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
 );

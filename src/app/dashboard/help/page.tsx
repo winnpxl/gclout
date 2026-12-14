@@ -1,18 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import {
-  AlertOctagon,
-  ArrowRight,
-  BookOpen,
-  ChevronDown,
-  ListFilter,
-  MoreVertical,
-  Puzzle,
-  Search,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { WarningOctagonIcon as AlertOctagon } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { BookOpenIcon as BookOpen } from "@phosphor-icons/react/dist/ssr/BookOpen";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { PuzzlePieceIcon as Puzzle } from "@phosphor-icons/react/dist/ssr/PuzzlePiece";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { ShieldCheckIcon as ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import { helpCategories, type HelpCategory } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -68,7 +66,7 @@ function DeleteNuggetModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-control px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
@@ -148,7 +146,7 @@ function CreateNuggetModal({
                 id="nugget-category"
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full appearance-none rounded-lg border border-gray-300 px-3 py-2.5 pr-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full appearance-none rounded-lg border border-control px-3 py-2.5 pr-9 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -172,7 +170,7 @@ function CreateNuggetModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="What can users do?"
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full rounded-lg border border-control px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
 
@@ -186,7 +184,7 @@ function CreateNuggetModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="nugget summary..."
               rows={5}
-              className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+              className="w-full resize-none rounded-lg border border-control px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
         </div>
@@ -195,7 +193,7 @@ function CreateNuggetModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-control px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             Cancel
           </button>
@@ -267,12 +265,12 @@ export default function HelpPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="search"
-            className="w-full rounded-full border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <button
           type="button"
-          className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+          className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
         >
           Filter <ListFilter size={14} className="text-gray-500" />
         </button>
@@ -289,7 +287,7 @@ export default function HelpPage() {
         {visible.map((c) => (
           <div
             key={c.id}
-            className="flex flex-col rounded-xl border border-gray-200 bg-surface p-5"
+            className="flex flex-col rounded-xl border border-border bg-surface p-5"
           >
             <div className="flex items-start justify-between">
               <span
@@ -314,7 +312,7 @@ export default function HelpPage() {
                 </button>
                 {menuFor === c.id && (
                   <div
-                    className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-gray-200 bg-surface py-1 shadow-lg"
+                    className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-border bg-surface py-1 shadow-lg"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
@@ -372,7 +370,7 @@ export default function HelpPage() {
 
             <button
               type="button"
-              className="mt-4 w-full rounded-lg border border-gray-200 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="mt-4 w-full rounded-lg border border-border py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               View all articles
             </button>
@@ -381,7 +379,7 @@ export default function HelpPage() {
       </div>
 
       {visible.length === 0 && (
-        <div className="mt-10 rounded-xl border border-gray-200 bg-surface py-16 text-center text-sm text-gray-500">
+        <div className="mt-10 rounded-xl border border-border bg-surface py-16 text-center text-sm text-gray-500">
           Nothing matches &ldquo;{query}&rdquo;
         </div>
       )}

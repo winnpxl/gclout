@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarBlankIcon as Calendar } from "@phosphor-icons/react/dist/ssr/CalendarBlank";
+import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
 import { cn } from "@/lib/utils";
 
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sat", "Su"];
@@ -137,14 +139,14 @@ export function DateRangePicker({ onApply, label }: DateRangePickerProps) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+        className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
       >
         <Calendar size={14} className="text-gray-500" />
         {label}
       </button>
 
       {open && (
-        <div className="z-20 rounded-xl border border-gray-200 bg-surface p-4 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-20 max-sm:max-h-[calc(100dvh-6rem)] max-sm:overflow-y-auto sm:absolute sm:right-0 sm:mt-2">
+        <div className="z-20 rounded-xl border border-border bg-surface p-4 shadow-lg max-sm:fixed max-sm:inset-x-4 max-sm:top-20 max-sm:max-h-[calc(100dvh-6rem)] max-sm:overflow-y-auto sm:absolute sm:right-0 sm:mt-2">
           {/* Phones: one month under the other in a centred panel. */}
           <div className="flex flex-col gap-6 sm:flex-row">
             <MonthGrid
@@ -164,13 +166,13 @@ export function DateRangePicker({ onApply, label }: DateRangePickerProps) {
               onNext={() => shift(1)}
             />
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-divider pt-3">
             <div className="flex items-center gap-2 text-sm text-gray-700">
-              <span className="rounded-md border border-gray-200 px-3 py-1.5">
+              <span className="rounded-md border border-border px-3 py-1.5">
                 {start ? fmt(start) : "—"}
               </span>
               <span className="text-gray-400">–</span>
-              <span className="rounded-md border border-gray-200 px-3 py-1.5">
+              <span className="rounded-md border border-border px-3 py-1.5">
                 {end ? fmt(end) : "—"}
               </span>
             </div>

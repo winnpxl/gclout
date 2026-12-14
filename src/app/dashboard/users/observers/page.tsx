@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ChevronDown,
-  ListFilter,
-  MoreVertical,
-  Search,
-  Upload,
-} from "lucide-react";
+import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { electionObservers, type AccreditationStatus } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
@@ -45,19 +43,19 @@ export default function ElectionObserversPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Choose state <ChevronDown size={14} className="text-gray-400" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Filter <ListFilter size={14} className="text-gray-500" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             <Upload size={14} className="text-gray-500" /> Export
           </button>
@@ -74,15 +72,15 @@ export default function ElectionObserversPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="search"
-          className="w-full rounded-full border border-gray-200 bg-surface py-2 pl-9 pr-4 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+          className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
 
-      <div className="rounded-xl border border-gray-200 bg-surface">
+      <div className="rounded-xl border border-border bg-surface">
         {/* Scrolls sideways when the screen is too narrow for every column. */}
         <div className="max-xl:overflow-x-auto">
           <table className="w-full">
-            <thead className="border-b border-gray-100 bg-gray-50/50">
+            <thead className="border-b border-divider bg-gray-50/50">
               <tr>
                 {["ID", "Name", "Organization", "State", "Election", "Accreditation", ""].map(
                   (h, i) => (
@@ -96,7 +94,7 @@ export default function ElectionObserversPage() {
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-divider">
               {filtered.map((o) => (
                 <tr key={o.id} className="hover:bg-gray-50/50">
                   <td className="px-4 py-4 text-sm text-gray-600">{o.id}</td>
@@ -144,17 +142,17 @@ export default function ElectionObserversPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3">
+        <div className="flex items-center justify-between border-t border-divider px-4 py-3">
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
           >
             <ArrowLeft size={14} /> Previous
           </button>
           <span className="text-sm text-gray-500">Page 1 of 1</span>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
           >
             Next <ArrowRight size={14} />
           </button>

@@ -3,13 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  ChevronRight,
-  ChevronDown,
-  PanelLeftClose,
-  PanelLeftOpen,
-  X,
-} from "lucide-react";
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { SidebarSimpleIcon as PanelLeftClose } from "@phosphor-icons/react/dist/ssr/SidebarSimple";
+import { SidebarSimpleIcon as PanelLeftOpen } from "@phosphor-icons/react/dist/ssr/SidebarSimple";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import {
   HomeIcon,
   UsersIcon,
@@ -93,9 +91,10 @@ export function Sidebar() {
       />
       <aside
         id="dashboard-sidebar"
+        style={{ backgroundColor: "var(--background)" }}
         className={cn(
           // Phones: off-screen drawer that slides in from the left.
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-gray-200 bg-surface transition-transform duration-200",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-border bg-surface transition-transform duration-200",
           mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full",
           // Tablet and up: always-visible column, collapsible to icons.
           "md:static md:z-auto md:min-h-screen md:shrink-0 md:translate-x-0 md:overflow-visible md:shadow-none md:transition-none",
@@ -173,7 +172,7 @@ export function Sidebar() {
                     ))}
                 </Link>
                 {sectionOpen && (
-                  <div className="ml-5 mt-1 space-y-1 border-l border-gray-200 pl-3">
+                  <div className="ml-5 mt-1 space-y-1 border-l border-border pl-3">
                     {subItems.map((sub) => (
                       <Link
                         key={sub.href}
@@ -198,7 +197,7 @@ export function Sidebar() {
 
         <div
           className={cn(
-            "flex items-center border-t border-gray-200 py-3",
+            "flex items-center border-t border-border py-3",
             collapsed ? "justify-center px-2" : "gap-2 px-4"
           )}
         >

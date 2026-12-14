@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  FileText,
-  ImagePlus,
-  ListFilter,
-  PenLine,
-  Plus,
-  Search,
-  X,
-} from "lucide-react";
+import { FileTextIcon as FileText } from "@phosphor-icons/react/dist/ssr/FileText";
+import { ImageSquareIcon as ImagePlus } from "@phosphor-icons/react/dist/ssr/ImageSquare";
+import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
+import { PenIcon as PenLine } from "@phosphor-icons/react/dist/ssr/Pen";
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import {
   conversations as initialConversations,
   messageDirectory,
@@ -98,7 +96,7 @@ function NewMessageModal({ onClose, onStart }: NewMessageModalProps) {
           {selected.map((name) => (
             <span
               key={name}
-              className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-surface py-0.5 pl-1 pr-2 text-xs text-gray-800"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-surface py-0.5 pl-1 pr-2 text-xs text-gray-800"
             >
               <Avatar name={name} size="h-4 w-4" />
               {name.split(" ")[0]}
@@ -151,7 +149,7 @@ function NewMessageModal({ onClose, onStart }: NewMessageModalProps) {
           )}
         </div>
 
-        <div className="mt-4 flex justify-end border-t border-gray-100 pt-3">
+        <div className="mt-4 flex justify-end border-t border-divider pt-3">
           <button
             type="button"
             disabled={selected.length === 0}
@@ -177,7 +175,7 @@ function MessageBubble({ msg, senderName }: { msg: ChatMessage; senderName: stri
   const isYou = msg.from === "you";
 
   const content = msg.attachment ? (
-    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-surface px-4 py-3">
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
       <span className="flex h-9 w-9 items-center justify-center rounded bg-red-600 text-white">
         <FileText size={16} />
       </span>
@@ -317,7 +315,7 @@ export default function MessagesPage() {
   return (
     <div className="flex h-full min-h-0 overflow-hidden">
       {/* Conversation list */}
-      <div className="flex w-96 shrink-0 flex-col border-r border-gray-200 bg-surface">
+      <div className="flex w-96 shrink-0 flex-col border-r border-border bg-surface">
         <div className="flex items-center justify-between px-4 pt-5">
           <h1 className="text-xl font-semibold text-gray-900">Messages</h1>
           <div className="flex items-center gap-2">
@@ -331,7 +329,7 @@ export default function MessagesPage() {
             <button
               type="button"
               aria-label="Filter conversations"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-gray-500 hover:bg-gray-50"
             >
               <ListFilter size={15} />
             </button>
@@ -348,7 +346,7 @@ export default function MessagesPage() {
             value={listQuery}
             onChange={(e) => setListQuery(e.target.value)}
             placeholder="search messages.."
-            className="w-full rounded-full border border-gray-200 py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-full border border-border py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
 
@@ -359,7 +357,7 @@ export default function MessagesPage() {
               type="button"
               onClick={() => openConversation(c.id)}
               className={cn(
-                "flex w-full gap-3 border-b border-gray-100 px-4 py-4 text-left",
+                "flex w-full gap-3 border-b border-divider px-4 py-4 text-left",
                 c.id === active.id ? "bg-gray-50" : "hover:bg-gray-50/60"
               )}
             >
@@ -397,7 +395,7 @@ export default function MessagesPage() {
 
       {/* Chat thread */}
       <div className="flex min-w-0 flex-1 flex-col bg-surface">
-        <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-divider px-6 py-4">
           <div className="flex items-center gap-3">
             <Avatar name={active.name} size="h-11 w-11" />
             <div className="flex items-center gap-2">
@@ -405,7 +403,7 @@ export default function MessagesPage() {
                 {active.name}
               </h2>
               {active.role && (
-                <span className="rounded-full border border-gray-200 bg-surface px-2.5 py-0.5 text-xs text-gray-600">
+                <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-gray-600">
                   {active.role}
                 </span>
               )}
@@ -413,7 +411,7 @@ export default function MessagesPage() {
           </div>
           <button
             type="button"
-            className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="rounded-lg border border-border px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             View profile
           </button>
@@ -462,7 +460,7 @@ export default function MessagesPage() {
         </div>
 
         <div className="px-6 pb-5">
-          <div className="flex items-center gap-3 rounded-full border border-gray-200 bg-gray-50 px-3 py-2">
+          <div className="flex items-center gap-3 rounded-full border border-border bg-gray-50 px-3 py-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-primary">
               JA
             </span>

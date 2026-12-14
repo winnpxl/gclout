@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Upload } from "lucide-react";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { UserGrowthChart, ContentDistributionChart } from "@/components/dashboard/charts";
 import { AwaitingReviewTable, TopCampaignsTable } from "@/components/dashboard/tables";
@@ -36,13 +37,13 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             Choose country <ChevronDown size={14} className="text-gray-400" />
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-md border border-gray-200 bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
             <Upload size={14} className="text-gray-500" /> Export
           </button>
@@ -50,14 +51,14 @@ export default function DashboardPage() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-gray-200 bg-surface">
+        <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-border bg-surface">
           {ranges.map((r) => (
             <button
               key={r}
               type="button"
               onClick={() => setRange(r)}
               className={cn(
-                "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-gray-200 last:border-r-0",
+                "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-border last:border-r-0",
                 range === r
                   ? "bg-gray-50 font-medium text-gray-900"
                   : "text-gray-600 hover:bg-gray-50"

@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import { contentDistribution, userGrowth } from "@/lib/mock-data";
 
-const axisStyle = { fontSize: 11, fill: "#9ca3af" };
+const axisStyle = { fontSize: 11, fill: "var(--chart-axis, #9ca3af)" };
 
 function formatUsers(v: number) {
   return v === 0 ? "0" : `${Math.round(v / 1000)}k`;
@@ -21,7 +21,7 @@ function formatUsers(v: number) {
 
 export function UserGrowthChart() {
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface p-4">
+    <div className="rounded-xl border border-border bg-surface p-4">
       <h3 className="text-sm font-semibold text-gray-900">User Growth</h3>
       <p className="text-xs text-gray-500">Total registered users over time</p>
       <div className="mt-4 h-56">
@@ -37,13 +37,13 @@ export function UserGrowthChart() {
                 <stop offset="100%" stopColor="#2563eb" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid, #f3f4f6)" />
             <XAxis
               dataKey="month"
               tick={axisStyle}
               axisLine={false}
               tickLine={false}
-              label={{ value: "Month", position: "insideBottom", offset: -2, fontSize: 11, fill: "#9ca3af" }}
+              label={{ value: "Month", position: "insideBottom", offset: -2, fontSize: 11, fill: "var(--chart-axis, #9ca3af)" }}
               height={40}
             />
             <YAxis
@@ -52,9 +52,9 @@ export function UserGrowthChart() {
               tickLine={false}
               tickFormatter={formatUsers}
               width={40}
-              label={{ value: "Active users", angle: -90, position: "insideLeft", fontSize: 11, fill: "#9ca3af" }}
+              label={{ value: "Active users", angle: -90, position: "insideLeft", fontSize: 11, fill: "var(--chart-axis, #9ca3af)" }}
             />
-            <Tooltip formatter={(v) => [Number(v).toLocaleString(), "Users"]} />
+            <Tooltip contentStyle={{ background: "var(--chart-tooltip, #ffffff)", border: "1px solid var(--chart-border, #cccccc)", borderRadius: 8, color: "var(--chart-text, #171717)" }} labelStyle={{ color: "var(--chart-text, #171717)" }} itemStyle={{ color: "var(--chart-item, #2563eb)" }} formatter={(v) => [Number(v).toLocaleString(), "Users"]} />
             <Area
               type="monotone"
               dataKey="users"
@@ -71,7 +71,7 @@ export function UserGrowthChart() {
 
 export function ContentDistributionChart() {
   return (
-    <div className="rounded-xl border border-gray-200 bg-surface p-4">
+    <div className="rounded-xl border border-border bg-surface p-4">
       <h3 className="text-sm font-semibold text-gray-900">Content Distribution</h3>
       <p className="text-xs text-gray-500">Chronicles by category</p>
       <div className="mt-4 h-56">
@@ -84,7 +84,7 @@ export function ContentDistributionChart() {
             data={contentDistribution}
             margin={{ top: 4, right: 8, left: 0, bottom: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--chart-grid, #f3f4f6)" />
             <XAxis
               dataKey="category"
               tick={{ ...axisStyle, fontSize: 10 }}
@@ -96,7 +96,7 @@ export function ContentDistributionChart() {
               interval={0}
             />
             <YAxis tick={axisStyle} axisLine={false} tickLine={false} width={40} />
-            <Tooltip formatter={(v) => [v, "Chronicles"]} />
+            <Tooltip contentStyle={{ background: "var(--chart-tooltip, #ffffff)", border: "1px solid var(--chart-border, #cccccc)", borderRadius: 8, color: "var(--chart-text, #171717)" }} labelStyle={{ color: "var(--chart-text, #171717)" }} itemStyle={{ color: "var(--chart-item, #2563eb)" }} formatter={(v) => [v, "Chronicles"]} />
             <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={28} />
           </BarChart>
         </ResponsiveContainer>

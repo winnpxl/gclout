@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { CaretRightIcon as ChevronRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
 import { cn } from "@/lib/utils";
 
 const sections = [
@@ -25,7 +25,7 @@ export default function UsersLayout({ children }: { children: React.ReactNode })
           {!current && <><Link href="/dashboard/users" className="text-gray-500 hover:text-gray-900">All users</Link><ChevronRight size={14} aria-hidden="true" className="text-gray-400" /></>}
           <span aria-current="page" className="font-medium text-gray-900">{current?.label ?? detail}</span>
         </nav>
-        <nav aria-label="Users sections" className="mt-4 flex gap-1 overflow-x-auto rounded-xl border border-gray-200 bg-surface p-1.5 md:hidden">
+        <nav aria-label="Users sections" className="mt-4 flex gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1.5 md:hidden">
           {sections.map((section) => (
             <Link key={section.href} href={section.href} aria-current={pathname === section.href ? "page" : undefined}
               className={cn("shrink-0 rounded-lg px-3 py-2 text-sm transition-colors duration-100", pathname === section.href ? "bg-blue-50 font-semibold text-primary" : "text-gray-500 hover:bg-gray-50 hover:text-gray-900")}>
