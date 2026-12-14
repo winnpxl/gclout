@@ -1,10 +1,22 @@
 "use client";
+import { ChoiceDropdown, ExportButton } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
+import {
+  adsRankingLines,
+  advertisementStats,
+  contentTypeDistribution,
+  electedRepsStats,
+  monthlyReportedPosts,
+  postsBreakdownStats,
+  reportOverviewStats,
+  type ReportStat,
+} from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
 import { TrendDownIcon as TrendingDown } from "@phosphor-icons/react/dist/ssr/TrendDown";
 import { TrendUpIcon as TrendingUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
 import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { useState } from "react";
 import {
   Bar,
   BarChart,
@@ -19,20 +31,14 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
-import {
-  advertisementStats,
-  adsRankingLines,
-  contentTypeDistribution,
-  electedRepsStats,
-  monthlyReportedPosts,
-  postsBreakdownStats,
-  reportOverviewStats,
-  type ReportStat,
-} from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
 
-const ranges = ["All time", "12 months", "30 days", "7 days", "24 hours"] as const;
+const ranges = [
+  "All time",
+  "12 months",
+  "30 days",
+  "7 days",
+  "24 hours",
+] as const;
 
 const axisStyle = { fontSize: 11, fill: "#9ca3af" };
 
@@ -54,7 +60,7 @@ function StatCard({ stat }: { stat: ReportStat }) {
       <div
         className={cn(
           "mt-2 flex items-center gap-1 text-xs font-medium",
-          stat.up ? "text-green-600" : "text-red-500"
+          stat.up ? "text-green-600" : "text-red-500",
         )}
       >
         {stat.up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
@@ -97,13 +103,23 @@ function ReportedPostsBars() {
             data={monthlyReportedPosts}
             margin={{ top: 4, right: 8, left: 0, bottom: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#f3f4f6"
+            />
             <XAxis
               dataKey="month"
               tick={axisStyle}
               axisLine={false}
               tickLine={false}
-              label={{ value: "Month", position: "insideBottom", offset: -4, fontSize: 11, fill: "#9ca3af" }}
+              label={{
+                value: "Month",
+                position: "insideBottom",
+                offset: -4,
+                fontSize: 11,
+                fill: "#9ca3af",
+              }}
               height={40}
             />
             <YAxis
@@ -111,12 +127,23 @@ function ReportedPostsBars() {
               axisLine={false}
               tickLine={false}
               width={44}
-              label={{ value: "Active users", angle: -90, position: "insideLeft", fontSize: 11, fill: "#9ca3af" }}
+              label={{
+                value: "Active users",
+                angle: -90,
+                position: "insideLeft",
+                fontSize: 11,
+                fill: "#9ca3af",
+              }}
             />
             <Tooltip />
             <Bar dataKey="texts" stackId="a" fill="#1d4ed8" />
             <Bar dataKey="media" stackId="a" fill="#3b82f6" />
-            <Bar dataKey="polls" stackId="a" fill="#93c5fd" radius={[3, 3, 0, 0]} />
+            <Bar
+              dataKey="polls"
+              stackId="a"
+              fill="#93c5fd"
+              radius={[3, 3, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -156,7 +183,10 @@ function ContentTypeDonut() {
         </div>
         <ul className="shrink-0 space-y-2">
           {contentTypeDistribution.map((entry) => (
-            <li key={entry.name} className="flex items-center gap-2 text-xs text-gray-600">
+            <li
+              key={entry.name}
+              className="flex items-center gap-2 text-xs text-gray-600"
+            >
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: entry.color }}
@@ -184,13 +214,23 @@ function AdsRankingLines() {
             data={adsRankingLines}
             margin={{ top: 4, right: 8, left: 0, bottom: 8 }}
           >
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#f3f4f6"
+            />
             <XAxis
               dataKey="month"
               tick={axisStyle}
               axisLine={false}
               tickLine={false}
-              label={{ value: "Month", position: "insideBottom", offset: -4, fontSize: 11, fill: "#9ca3af" }}
+              label={{
+                value: "Month",
+                position: "insideBottom",
+                offset: -4,
+                fontSize: 11,
+                fill: "#9ca3af",
+              }}
               height={40}
             />
             <YAxis
@@ -198,12 +238,36 @@ function AdsRankingLines() {
               axisLine={false}
               tickLine={false}
               width={44}
-              label={{ value: "Active users", angle: -90, position: "insideLeft", fontSize: 11, fill: "#9ca3af" }}
+              label={{
+                value: "Active users",
+                angle: -90,
+                position: "insideLeft",
+                fontSize: 11,
+                fill: "#9ca3af",
+              }}
             />
             <Tooltip />
-            <Line type="monotone" dataKey="sponsored" stroke="#1d4ed8" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="boosted" stroke="#3b82f6" strokeWidth={2} dot={false} />
-            <Line type="monotone" dataKey="organic" stroke="#93c5fd" strokeWidth={2} dot={false} />
+            <Line
+              type="monotone"
+              dataKey="sponsored"
+              stroke="#1d4ed8"
+              strokeWidth={2}
+              dot={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="boosted"
+              stroke="#3b82f6"
+              strokeWidth={2}
+              dot={false}
+            />
+            <Line
+              type="monotone"
+              dataKey="organic"
+              stroke="#93c5fd"
+              strokeWidth={2}
+              dot={false}
+            />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -212,6 +276,7 @@ function AdsRankingLines() {
 }
 
 export default function ReportPage() {
+  const [country, setCountry] = useState("");
   const [range, setRange] = useState<(typeof ranges)[number]>("30 days");
   const [dateLabel, setDateLabel] = useState("Select dates");
 
@@ -223,18 +288,20 @@ export default function ReportPage() {
           <p className="mt-1 text-sm text-gray-500">Track all analytics</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <ChoiceDropdown
+            label="Choose country"
+            value={country}
+            options={["Nigeria"]}
+            onChange={setCountry}
+          />
+          <ExportButton
+            rows={reportOverviewStats}
+            filename={"report"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Choose country <ChevronDown size={14} className="text-gray-400" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export
+          </ExportButton>
         </div>
       </div>
 
@@ -249,7 +316,7 @@ export default function ReportPage() {
                 "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-border last:border-r-0",
                 range === r
                   ? "bg-gray-50 font-medium text-gray-900"
-                  : "text-gray-600 hover:bg-gray-50"
+                  : "text-gray-600 hover:bg-gray-50",
               )}
             >
               {r}

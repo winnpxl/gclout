@@ -1,15 +1,21 @@
 "use client";
+import { ChoiceDropdown, ExportButton } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import Link from "next/link";
-import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { StatCard } from "@/components/dashboard/StatCard";
-import { UserGrowthChart, ContentDistributionChart } from "@/components/dashboard/charts";
-import { AwaitingReviewTable, TopCampaignsTable } from "@/components/dashboard/tables";
 import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
+import { StatCard } from "@/components/dashboard/StatCard";
+import {
+  ContentDistributionChart,
+  UserGrowthChart,
+} from "@/components/dashboard/charts";
+import {
+  AwaitingReviewTable,
+  TopCampaignsTable,
+} from "@/components/dashboard/tables";
 import { stats } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import Link from "next/link";
+import { useState } from "react";
 
 const ranges = ["12 months", "30 days", "7 days", "24 hours"] as const;
 
@@ -22,6 +28,7 @@ function fmt(d: Date) {
 }
 
 export default function DashboardPage() {
+  const [country, setCountry] = useState("");
   const [range, setRange] = useState<(typeof ranges)[number]>("30 days");
   const [dateLabel, setDateLabel] = useState("Select dates");
 
@@ -35,18 +42,20 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <ChoiceDropdown
+            label="Choose country"
+            value={country}
+            options={["Nigeria"]}
+            onChange={setCountry}
+          />
+          <ExportButton
+            rows={stats}
+            filename={"dashboard"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Choose country <ChevronDown size={14} className="text-gray-400" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export
+          </ExportButton>
         </div>
       </div>
 
@@ -61,7 +70,7 @@ export default function DashboardPage() {
                 "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-border last:border-r-0",
                 range === r
                   ? "bg-gray-50 font-medium text-gray-900"
-                  : "text-gray-600 hover:bg-gray-50"
+                  : "text-gray-600 hover:bg-gray-50",
               )}
             >
               {r}
@@ -86,7 +95,7 @@ export default function DashboardPage() {
             </Link>
           ) : (
             <StatCard key={s.label} {...s} />
-          )
+          ),
         )}
       </div>
 

@@ -1,24 +1,23 @@
 "use client";
 
-import { use, useState } from "react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
-import { EnvelopeIcon as Mail } from "@phosphor-icons/react/dist/ssr/Envelope";
+import { BillingsTab } from "@/components/dashboard/BillingsTab";
 import {
-  SuspendUserModal,
-  ReactivateUserModal,
-  DowngradeUserModal,
   ApplicationReviewModal,
+  DowngradeUserModal,
+  ReactivateUserModal,
   RejectApplicationModal,
+  SuspendUserModal,
   type ApplicationField,
 } from "@/components/dashboard/modals";
-import { applicationStatement } from "@/lib/mock-data";
-import { UserContentTab } from "@/components/dashboard/UserContentTab";
 import { UserAnalyticsTab } from "@/components/dashboard/UserAnalyticsTab";
-import { BillingsTab } from "@/components/dashboard/BillingsTab";
-import { users, type UserStatus } from "@/lib/mock-data";
+import { UserContentTab } from "@/components/dashboard/UserContentTab";
+import { applicationStatement, users, type UserStatus } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { CaretLeftIcon as ChevronLeft } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+import { EnvelopeIcon as Mail } from "@phosphor-icons/react/dist/ssr/Envelope";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { use, useState } from "react";
 
 const citizenTabs = ["Overview", "Content", "Analytics"];
 const advertiserTabs = [
@@ -36,7 +35,7 @@ function StatusPill({ status }: { status: UserStatus }) {
         "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
         status === "Active"
           ? "bg-green-50 text-green-600 border border-green-200"
-          : "bg-amber-50 text-amber-600 border border-amber-200"
+          : "bg-amber-50 text-amber-600 border border-amber-200",
       )}
     >
       {status}
@@ -154,6 +153,9 @@ export default function UserProfilePage({
           <button
             type="button"
             aria-label={`Email ${user.name}`}
+            onClick={() => {
+              window.location.href = `mailto:${user.email}`;
+            }}
             className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface text-gray-500 hover:bg-gray-50"
           >
             <Mail size={16} />
@@ -207,7 +209,7 @@ export default function UserProfilePage({
               "-mb-px shrink-0 whitespace-nowrap border-b-2 pb-3 text-sm transition-colors max-md:mb-0",
               tab === t
                 ? "border-primary font-medium text-primary"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                : "border-transparent text-gray-500 hover:text-gray-700",
             )}
           >
             {t}
@@ -250,18 +252,30 @@ export default function UserProfilePage({
         </div>
       ) : tab === "Content" || tab === "Contents" ? (
         <UserContentTab
-          author={{ name: user.name, title: `${user.role}, ${p.state} State`, avatar: user.avatar }}
+          author={{
+            name: user.name,
+            title: `${user.role}, ${p.state} State`,
+            avatar: user.avatar,
+          }}
         />
       ) : tab === "Submitted contents" ? (
         <UserContentTab
-          author={{ name: user.name, title: `${user.role}, ${p.state} State`, avatar: user.avatar }}
+          author={{
+            name: user.name,
+            title: `${user.role}, ${p.state} State`,
+            avatar: user.avatar,
+          }}
           heading="Ads pending review"
         />
       ) : tab === "Billings" ? (
         <BillingsTab />
       ) : (
         <UserAnalyticsTab
-          author={{ name: user.name, title: `${user.role}, ${p.state} State`, avatar: user.avatar }}
+          author={{
+            name: user.name,
+            title: `${user.role}, ${p.state} State`,
+            avatar: user.avatar,
+          }}
         />
       )}
 

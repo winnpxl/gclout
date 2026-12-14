@@ -1,13 +1,11 @@
 "use client";
+import {
+  useTableSelection,
+  SelectAll,
+  RowSelection,
+} from "@/components/ui/Interactions";
+import { FilterDropdown, ExportButton } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import {
   ApplicationReviewModal,
   RejectApplicationModal,
@@ -19,6 +17,11 @@ import {
   type VerificationRequest,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
+import { useState } from "react";
 
 const statusStyles: Record<RequestStatus, string> = {
   Pending: "bg-amber-50 text-amber-600 border border-amber-200",
@@ -28,27 +31,33 @@ const statusStyles: Record<RequestStatus, string> = {
 
 export default function VerificationRequestsPage() {
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [requests, setRequests] = useState(verificationRequests);
   const [reviewing, setReviewing] = useState<VerificationRequest | null>(null);
-  const [rejecting, setRejecting] = useState<{ id: string; name: string } | null>(
-    null
-  );
+  const [rejecting, setRejecting] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   const q = query.trim().toLowerCase();
-  const filtered = q
+  const searchResults = q
     ? requests.filter((r) =>
         [r.id, r.name, r.email, r.party, r.membershipId, r.requestedRole].some(
-          (f) => f.toLowerCase().includes(q)
-        )
+          (f) => f.toLowerCase().includes(q),
+        ),
       )
     : requests;
+  const filtered = searchResults.filter(
+    (r) => !statusFilter || r.status === statusFilter,
+  );
 
   function setStatus(id: string, status: RequestStatus) {
     setRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status } : r))
+      prev.map((r) => (r.id === id ? { ...r, status } : r)),
     );
   }
 
+  const selection = useTableSelection(filtered.map((r) => r.id));
   return (
     <main className="space-y-6 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -61,18 +70,28 @@ export default function VerificationRequestsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <FilterDropdown
+            fields={[
+              {
+                label: "Status",
+                value: statusFilter,
+                options: ["Pending", "Approved", "Rejected"],
+                onChange: setStatusFilter,
+              },
+            ]}
+          />
+          <ExportButton
+            rows={filtered.filter(
+              (r) =>
+                !filtered.some((item) => selection.selected.has(item.id)) ||
+                selection.selected.has(r.id),
+            )}
+            filename={"verifications"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Filter <ListFilter size={14} className="text-gray-500" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export
+          </ExportButton>
         </div>
       </div>
 
@@ -96,16 +115,26 @@ export default function VerificationRequestsPage() {
           <table className="w-full">
             <thead className="border-b border-divider bg-gray-50/50">
               <tr>
-                {["ID", "Applicant", "Requested Role", "Party", "Membership ID", "Status", "Date Applied", "Actions"].map(
-                  (h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500"
-                    >
-                      {h}
-                    </th>
-                  )
-                )}
+                <th scope="col" className="selection-cell w-10 px-4 py-3">
+                  <SelectAll selection={selection} label="Select all records" />
+                </th>
+                {[
+                  "ID",
+                  "Applicant",
+                  "Requested Role",
+                  "Party",
+                  "Membership ID",
+                  "Status",
+                  "Date Applied",
+                  "Actions",
+                ].map((h) => (
+                  <th
+                    key={h}
+                    className="px-4 py-3 text-left text-xs font-medium text-gray-500"
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">
@@ -115,6 +144,13 @@ export default function VerificationRequestsPage() {
                   onClick={() => setReviewing(r)}
                   className="cursor-pointer hover:bg-gray-50/50"
                 >
+                  <td className="selection-cell w-10 px-4 py-3">
+                    <RowSelection
+                      selection={selection}
+                      id={r.id}
+                      label={"Select " + r.id}
+                    />
+                  </td>
                   <td className="px-4 py-4 text-sm text-gray-600">{r.id}</td>
                   <td className="px-4 py-4">
                     <div className="text-sm font-medium text-gray-900">
@@ -133,7 +169,7 @@ export default function VerificationRequestsPage() {
                     <span
                       className={cn(
                         "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
-                        statusStyles[r.status]
+                        statusStyles[r.status],
                       )}
                     >
                       {r.status}
@@ -156,7 +192,9 @@ export default function VerificationRequestsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setRejecting({ id: r.id, name: r.name })}
+                          onClick={() =>
+                            setRejecting({ id: r.id, name: r.name })
+                          }
                           aria-label={`Reject ${r.id}`}
                           className="flex h-7 w-7 items-center justify-center rounded-md border border-red-200 bg-red-50 text-red-500 hover:bg-red-100"
                         >
@@ -172,7 +210,7 @@ export default function VerificationRequestsPage() {
               {filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-4 py-10 text-center text-sm text-gray-500"
                   >
                     No requests match &ldquo;{query}&rdquo;
@@ -183,20 +221,9 @@ export default function VerificationRequestsPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-divider px-4 py-3">
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            <ArrowLeft size={14} /> Previous
-          </button>
-          <span className="text-sm text-gray-500">Page 1 of 1</span>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            Next <ArrowRight size={14} />
-          </button>
+        <div className="px-4 py-3 text-sm text-gray-500">
+          {filtered.length} record{filtered.length === 1 ? "" : "s"} · Page 1 of
+          1
         </div>
       </div>
 

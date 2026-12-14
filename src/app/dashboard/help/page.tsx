@@ -1,18 +1,18 @@
 "use client";
+import { FilterDropdown, Modal } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { WarningOctagonIcon as AlertOctagon } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
+import { helpCategories, type HelpCategory } from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
 import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { BookOpenIcon as BookOpen } from "@phosphor-icons/react/dist/ssr/BookOpen";
 import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
 import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
-import { PuzzlePieceIcon as Puzzle } from "@phosphor-icons/react/dist/ssr/PuzzlePiece";
 import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { PuzzlePieceIcon as Puzzle } from "@phosphor-icons/react/dist/ssr/PuzzlePiece";
 import { ShieldCheckIcon as ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { WarningOctagonIcon as AlertOctagon } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
 import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
-import { helpCategories, type HelpCategory } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 const categoryIcons: Record<string, React.ReactNode> = {
   "user-guidelines": <BookOpen size={16} />,
@@ -97,7 +97,7 @@ function CreateNuggetModal({
   onCreate: (categoryId: string, title: string) => void;
 }) {
   const [categoryId, setCategoryId] = useState(
-    initialCategory ?? categories[0]?.id ?? ""
+    initialCategory ?? categories[0]?.id ?? "",
   );
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -138,7 +138,10 @@ function CreateNuggetModal({
 
         <div className="mt-5 space-y-4">
           <div>
-            <label htmlFor="nugget-category" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="nugget-category"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Category
             </label>
             <div className="relative">
@@ -162,7 +165,10 @@ function CreateNuggetModal({
           </div>
 
           <div>
-            <label htmlFor="nugget-title" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="nugget-title"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Title
             </label>
             <input
@@ -175,7 +181,10 @@ function CreateNuggetModal({
           </div>
 
           <div>
-            <label htmlFor="nugget-description" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="nugget-description"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Description
             </label>
             <textarea
@@ -207,7 +216,7 @@ function CreateNuggetModal({
               "rounded-lg px-4 py-2.5 text-sm font-medium text-white",
               canCreate
                 ? "bg-primary hover:bg-blue-700"
-                : "bg-blue-300 cursor-not-allowed"
+                : "bg-blue-300 cursor-not-allowed",
             )}
           >
             Create new
@@ -221,6 +230,11 @@ function CreateNuggetModal({
 /* --------------------------------- Page ----------------------------------- */
 
 export default function HelpPage() {
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [article, setArticle] = useState<{
+    title: string;
+    articles: string[];
+  } | null>(null);
   const [categories, setCategories] = useState(helpCategories);
   const [query, setQuery] = useState("");
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -228,7 +242,7 @@ export default function HelpPage() {
   const [creating, setCreating] = useState<{ category?: string } | null>(null);
 
   const q = query.trim().toLowerCase();
-  const visible = q
+  const searched = q
     ? categories
         .map((c) => ({
           ...c,
@@ -238,9 +252,12 @@ export default function HelpPage() {
           (c) =>
             c.title.toLowerCase().includes(q) ||
             c.description.toLowerCase().includes(q) ||
-            c.articles.length > 0
+            c.articles.length > 0,
         )
     : categories;
+  const visible = searched.filter(
+    (c) => !categoryFilter || c.title === categoryFilter,
+  );
 
   return (
     <main className="px-6 py-6" onClick={() => setMenuFor(null)}>
@@ -268,12 +285,16 @@ export default function HelpPage() {
             className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-        >
-          Filter <ListFilter size={14} className="text-gray-500" />
-        </button>
+        <FilterDropdown
+          fields={[
+            {
+              label: "Category",
+              value: categoryFilter,
+              options: categories.map((c) => c.title),
+              onChange: setCategoryFilter,
+            },
+          ]}
+        />
         <button
           type="button"
           onClick={() => setCreating({})}
@@ -293,7 +314,7 @@ export default function HelpPage() {
               <span
                 className={cn(
                   "flex h-9 w-9 items-center justify-center rounded-full",
-                  c.iconBg
+                  c.iconBg,
                 )}
               >
                 {categoryIcons[c.id] ?? <BookOpen size={16} />}
@@ -355,6 +376,9 @@ export default function HelpPage() {
                 <button
                   key={a}
                   type="button"
+                  onClick={() =>
+                    setArticle({ title: a, articles: [c.description] })
+                  }
                   className="flex w-full items-center justify-between py-2.5 text-left text-sm text-gray-700 hover:text-primary"
                 >
                   {a}
@@ -370,6 +394,9 @@ export default function HelpPage() {
 
             <button
               type="button"
+              onClick={() =>
+                setArticle({ title: c.title, articles: c.articles })
+              }
               className="mt-4 w-full rounded-lg border border-border py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
             >
               View all articles
@@ -384,6 +411,17 @@ export default function HelpPage() {
         </div>
       )}
 
+      <Modal
+        title={article?.title ?? "Article"}
+        open={!!article}
+        onClose={() => setArticle(null)}
+      >
+        <ul className="space-y-3 text-sm text-gray-600">
+          {article?.articles.map((text) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      </Modal>
       {deleting && (
         <DeleteNuggetModal
           title={deleting.title}
@@ -404,8 +442,8 @@ export default function HelpPage() {
               prev.map((c) =>
                 c.id === categoryId
                   ? { ...c, articles: [...c.articles, title] }
-                  : c
-              )
+                  : c,
+              ),
             );
             setCreating(null);
           }}

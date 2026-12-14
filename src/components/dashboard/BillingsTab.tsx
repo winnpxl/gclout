@@ -1,18 +1,23 @@
 "use client";
+import {
+  FilterDropdown,
+  RecordActions,
+  SelectAll,
+  ExportButton,
+  useTableSelection,
+} from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
-import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import {
   billingRecords,
   type BillingPaymentStatus,
   type BillingReviewStatus,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { useState } from "react";
 
 const reviewStyles: Record<BillingReviewStatus, string> = {
   Approved: "bg-green-50 text-green-600 border border-green-200",
@@ -27,7 +32,7 @@ function PaymentPill({ status }: { status: BillingPaymentStatus }) {
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
         status === "Paid"
           ? "bg-green-50 text-green-600 border border-green-200"
-          : "bg-gray-100 text-gray-600 border border-border"
+          : "bg-gray-100 text-gray-600 border border-border",
       )}
     >
       {status === "Paid" ? <Check size={11} /> : <RefreshCw size={11} />}
@@ -38,16 +43,30 @@ function PaymentPill({ status }: { status: BillingPaymentStatus }) {
 
 export function BillingsTab() {
   const [query, setQuery] = useState("");
+  const [reviewFilter, setReviewFilter] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("");
 
   const q = query.trim().toLowerCase();
-  const rows = q
+  const searched = q
     ? billingRecords.filter((r) =>
-        [r.id, r.contentType, r.duration, r.amount, r.reviewStatus, r.paymentStatus, r.date].some(
-          (f) => f.toLowerCase().includes(q)
-        )
+        [
+          r.id,
+          r.contentType,
+          r.duration,
+          r.amount,
+          r.reviewStatus,
+          r.paymentStatus,
+          r.date,
+        ].some((f) => f.toLowerCase().includes(q)),
       )
     : billingRecords;
+  const rows = searched.filter(
+    (r) =>
+      (!reviewFilter || r.reviewStatus === reviewFilter) &&
+      (!paymentFilter || r.paymentStatus === paymentFilter),
+  );
 
+  const selection = useTableSelection(rows.map((r) => `${r.id}-${r.date}`));
   return (
     <div className="mt-6 rounded-xl border border-border bg-surface p-5">
       <div className="flex items-start justify-between">
@@ -73,64 +92,95 @@ export function BillingsTab() {
               className="w-56 rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
-          <button
-            type="button"
+          <FilterDropdown
+            fields={[
+              {
+                label: "Review status",
+                value: reviewFilter,
+                options: ["Approved", "Pending", "Rejected"],
+                onChange: setReviewFilter,
+              },
+              {
+                label: "Payment status",
+                value: paymentFilter,
+                options: Array.from(
+                  new Set(billingRecords.map((r) => r.paymentStatus)),
+                ),
+                onChange: setPaymentFilter,
+              },
+            ]}
+          />
+          <ExportButton
+            rows={rows.filter(
+              (r) =>
+                !rows.some((row) =>
+                  selection.selected.has(`${row.id}-${row.date}`),
+                ) || selection.selected.has(`${r.id}-${r.date}`),
+            )}
+            filename={"billing-records"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Filter <ListFilter size={14} className="text-gray-500" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export all
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export all
+          </ExportButton>
         </div>
       </div>
 
       <table className="mt-4 w-full">
         <thead className="border-y border-divider bg-gray-50/50">
           <tr>
-            <th className="w-10 px-4 py-3">
-              <input
-                type="checkbox"
-                aria-label="Select all billing records"
-                className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
+            <th className="selection-cell w-10 px-4 py-3">
+              <SelectAll
+                label="Select all billing records"
+                selection={selection}
               />
             </th>
-            {["ID", "Content Type", "Campaign Duration", "Amount", "Review Status", "Status", "Date", ""].map(
-              (h, i) => (
-                <th
-                  key={i}
-                  className="px-4 py-3 text-left text-xs font-medium text-gray-500"
-                >
-                  {h}
-                </th>
-              )
-            )}
+            {[
+              "ID",
+              "Content Type",
+              "Campaign Duration",
+              "Amount",
+              "Review Status",
+              "Status",
+              "Date",
+              "",
+            ].map((h, i) => (
+              <th
+                key={i}
+                className="px-4 py-3 text-left text-xs font-medium text-gray-500"
+              >
+                {h}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody className="divide-y divide-divider">
           {rows.map((r, i) => (
             <tr key={`${r.id}-${i}`} className="hover:bg-gray-50/50">
-              <td className="px-4 py-4">
+              <td className="selection-cell px-4 py-4">
                 <input
                   type="checkbox"
                   aria-label={`Select ${r.id}`}
-                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
+                  checked={selection.selected.has(`${r.id}-${r.date}`)}
+                  onChange={(e) =>
+                    selection.toggle(`${r.id}-${r.date}`, e.target.checked)
+                  }
+                  className="table-select-checkbox h-4 w-4 rounded border-control text-primary focus:ring-primary"
                 />
               </td>
               <td className="px-4 py-4 text-sm font-medium text-gray-900">
                 {r.id}
               </td>
-              <td className="px-4 py-4 text-sm text-gray-600">{r.contentType}</td>
+              <td className="px-4 py-4 text-sm text-gray-600">
+                {r.contentType}
+              </td>
               <td className="px-4 py-4 text-sm text-gray-600">{r.duration}</td>
               <td className="px-4 py-4 text-sm text-gray-600">{r.amount}</td>
               <td className="px-4 py-4">
                 <span
                   className={cn(
                     "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
-                    reviewStyles[r.reviewStatus]
+                    reviewStyles[r.reviewStatus],
                   )}
                 >
                   {r.reviewStatus}
@@ -141,13 +191,7 @@ export function BillingsTab() {
               </td>
               <td className="px-4 py-4 text-sm text-gray-600">{r.date}</td>
               <td className="px-4 py-4">
-                <button
-                  type="button"
-                  aria-label={`Actions for ${r.id}`}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <MoreVertical size={14} />
-                </button>
+                <RecordActions record={r} title={r.id} />
               </td>
             </tr>
           ))}

@@ -1,5 +1,14 @@
 "use client";
+import { ExportButton } from "@/components/ui/Interactions";
 
+import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
+import { userAnalytics } from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
+import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { ShareNetworkIcon as Share } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
+import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { useState } from "react";
 import {
   Bar,
@@ -10,14 +19,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
-import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
-import { ShareNetworkIcon as Share } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
-import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
-import { userAnalytics } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
 
 const ranges = ["12 months", "30 days", "7 days", "24 hours"] as const;
 
@@ -55,7 +56,7 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
                 "px-3 py-1.5 text-sm border-r border-border last:border-r-0",
                 range === r
                   ? "bg-gray-50 font-medium text-gray-900"
-                  : "text-gray-600 hover:bg-gray-50"
+                  : "text-gray-600 hover:bg-gray-50",
               )}
             >
               {r}
@@ -66,12 +67,14 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
           label={dateLabel}
           onApply={(s, e) => setDateLabel(`${fmt(s)} – ${fmt(e)}`)}
         />
-        <button
-          type="button"
+        <ExportButton
+          rows={[userAnalytics]}
+          filename={"user-content-analytics"}
           className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
         >
-          <Upload size={14} className="text-gray-500" /> Export
-        </button>
+          <Upload size={14} className="text-gray-500" />
+          Export
+        </ExportButton>
       </div>
 
       <div className="grid grid-cols-4 gap-4">
@@ -102,13 +105,23 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
               data={dailyActivity}
               margin={{ top: 4, right: 8, left: 0, bottom: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#f3f4f6"
+              />
               <XAxis
                 dataKey="day"
                 tick={{ fontSize: 11, fill: "#9ca3af" }}
                 axisLine={false}
                 tickLine={false}
-                label={{ value: "Days", position: "insideBottom", offset: -4, fontSize: 11, fill: "#9ca3af" }}
+                label={{
+                  value: "Days",
+                  position: "insideBottom",
+                  offset: -4,
+                  fontSize: 11,
+                  fill: "#9ca3af",
+                }}
                 height={40}
               />
               <YAxis
@@ -118,10 +131,21 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
                 width={40}
                 domain={[0, 24]}
                 ticks={[0, 2, 4, 8, 16, 24]}
-                label={{ value: "Hours per day", angle: -90, position: "insideLeft", fontSize: 11, fill: "#9ca3af" }}
+                label={{
+                  value: "Hours per day",
+                  angle: -90,
+                  position: "insideLeft",
+                  fontSize: 11,
+                  fill: "#9ca3af",
+                }}
               />
               <Tooltip formatter={(v) => [`${v} hrs`, "Active"]} />
-              <Bar dataKey="hours" fill="#3b82f6" radius={[3, 3, 0, 0]} barSize={110} />
+              <Bar
+                dataKey="hours"
+                fill="#3b82f6"
+                radius={[3, 3, 0, 0]}
+                barSize={110}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -175,7 +199,11 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
                     <span className="text-sm font-semibold text-gray-900">
                       {author.name}
                     </span>
-                    <BadgeCheck size={15} weight="fill" className="text-primary" />
+                    <BadgeCheck
+                      size={15}
+                      weight="fill"
+                      className="text-primary"
+                    />
                   </div>
                   <div className="text-xs text-gray-500">{author.title}</div>
                 </div>
@@ -215,7 +243,9 @@ export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
             </div>
             <div className="flex items-center justify-between py-3">
               <span className="text-sm text-gray-600">Last Login</span>
-              <span className="text-sm text-gray-700">{security.lastLogin}</span>
+              <span className="text-sm text-gray-700">
+                {security.lastLogin}
+              </span>
             </div>
           </div>
         </section>

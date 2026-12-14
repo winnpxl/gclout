@@ -1,17 +1,11 @@
 "use client";
+import {
+  useTableSelection,
+  SelectAll,
+  RowSelection,
+} from "@/components/ui/Interactions";
+import { FilterDropdown, ExportButton } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
-import { CheckCircleIcon as CircleCheck } from "@phosphor-icons/react/dist/ssr/CheckCircle";
-import { ClipboardTextIcon as ClipboardList } from "@phosphor-icons/react/dist/ssr/ClipboardText";
-import { IdentificationCardIcon as IdCard } from "@phosphor-icons/react/dist/ssr/IdentificationCard";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import {
   ApplicationReviewModal,
   RejectApplicationModal,
@@ -22,6 +16,15 @@ import {
   type RequestStatus,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { CheckCircleIcon as CircleCheck } from "@phosphor-icons/react/dist/ssr/CheckCircle";
+import { ClipboardTextIcon as ClipboardList } from "@phosphor-icons/react/dist/ssr/ClipboardText";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { IdentificationCardIcon as IdCard } from "@phosphor-icons/react/dist/ssr/IdentificationCard";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const statusStyles: Record<RequestStatus, string> = {
   Pending: "bg-amber-50 text-amber-600 border border-amber-200",
@@ -32,32 +35,41 @@ const statusStyles: Record<RequestStatus, string> = {
 export default function RoleChangeRequestsPage() {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [requests, setRequests] = useState(roleChangeRequests);
   const [menuFor, setMenuFor] = useState<string | null>(null);
-  const [rejecting, setRejecting] = useState<{ id: string; name: string } | null>(
-    null
-  );
+  const [rejecting, setRejecting] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [reviewing, setReviewing] = useState<
     (typeof roleChangeRequests)[number] | null
   >(null);
 
   const q = query.trim().toLowerCase();
-  const filtered = q
+  const searchResults = q
     ? requests.filter((r) =>
         [r.id, r.name, r.email, r.currentRole, r.requestedRole, r.reason].some(
-          (f) => f.toLowerCase().includes(q)
-        )
+          (f) => f.toLowerCase().includes(q),
+        ),
       )
     : requests;
+  const filtered = searchResults.filter(
+    (r) => !statusFilter || r.status === statusFilter,
+  );
 
   function setStatus(id: string, status: RequestStatus) {
     setRequests((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, status } : r))
+      prev.map((r) => (r.id === id ? { ...r, status } : r)),
     );
   }
 
+  const selection = useTableSelection(filtered.map((r) => r.id));
   return (
-    <main className="space-y-6 px-4 py-6 sm:px-6" onClick={() => setMenuFor(null)}>
+    <main
+      className="space-y-6 px-4 py-6 sm:px-6"
+      onClick={() => setMenuFor(null)}
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">
@@ -68,18 +80,28 @@ export default function RoleChangeRequestsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <FilterDropdown
+            fields={[
+              {
+                label: "Status",
+                value: statusFilter,
+                options: ["Pending", "Approved", "Rejected"],
+                onChange: setStatusFilter,
+              },
+            ]}
+          />
+          <ExportButton
+            rows={filtered.filter(
+              (r) =>
+                !filtered.some((item) => selection.selected.has(item.id)) ||
+                selection.selected.has(r.id),
+            )}
+            filename={"role-requests"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Filter <ListFilter size={14} className="text-gray-500" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export
+          </ExportButton>
         </div>
       </div>
 
@@ -103,16 +125,26 @@ export default function RoleChangeRequestsPage() {
           <table className="w-full">
             <thead className="border-b border-divider bg-gray-50/50">
               <tr>
-                {["ID", "Name", "Current Role", "Requested Role", "Reason", "Date", "Status", "Actions"].map(
-                  (h) => (
-                    <th
-                      key={h}
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500"
-                    >
-                      {h}
-                    </th>
-                  )
-                )}
+                <th scope="col" className="selection-cell w-10 px-4 py-3">
+                  <SelectAll selection={selection} label="Select all records" />
+                </th>
+                {[
+                  "ID",
+                  "Name",
+                  "Current Role",
+                  "Requested Role",
+                  "Reason",
+                  "Date",
+                  "Status",
+                  "Actions",
+                ].map((h) => (
+                  <th
+                    key={h}
+                    className="px-4 py-3 text-left text-xs font-medium text-gray-500"
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">
@@ -122,12 +154,23 @@ export default function RoleChangeRequestsPage() {
                   onClick={() => setReviewing(r)}
                   className="cursor-pointer hover:bg-gray-50/50"
                 >
+                  <td className="selection-cell w-10 px-4 py-3">
+                    <RowSelection
+                      selection={selection}
+                      id={r.id}
+                      label={"Select " + r.id}
+                    />
+                  </td>
                   <td className="px-4 py-4 text-sm text-gray-600">{r.id}</td>
                   <td className="px-4 py-4">
-                    <div className="text-sm font-medium text-gray-900">{r.name}</div>
+                    <div className="text-sm font-medium text-gray-900">
+                      {r.name}
+                    </div>
                     <div className="text-xs text-gray-500">{r.email}</div>
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-600">{r.currentRole}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600">
+                    {r.currentRole}
+                  </td>
                   <td className="px-4 py-4 text-sm font-medium text-gray-900">
                     {r.requestedRole}
                   </td>
@@ -139,7 +182,7 @@ export default function RoleChangeRequestsPage() {
                     <span
                       className={cn(
                         "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
-                        statusStyles[r.status]
+                        statusStyles[r.status],
                       )}
                     >
                       {r.status}
@@ -189,7 +232,10 @@ export default function RoleChangeRequestsPage() {
                             }}
                             className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                           >
-                            <ClipboardList size={16} className="text-gray-500" />{" "}
+                            <ClipboardList
+                              size={16}
+                              className="text-gray-500"
+                            />{" "}
                             View application
                           </button>
                           {r.status === "Pending" && (
@@ -202,7 +248,10 @@ export default function RoleChangeRequestsPage() {
                                 }}
                                 className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
-                                <CircleCheck size={16} className="text-gray-500" />{" "}
+                                <CircleCheck
+                                  size={16}
+                                  className="text-gray-500"
+                                />{" "}
                                 Approve request
                               </button>
                               <button
@@ -213,8 +262,8 @@ export default function RoleChangeRequestsPage() {
                                 }}
                                 className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
-                                <Ban size={16} className="text-gray-500" /> Reject
-                                request
+                                <Ban size={16} className="text-gray-500" />{" "}
+                                Reject request
                               </button>
                             </>
                           )}
@@ -227,7 +276,7 @@ export default function RoleChangeRequestsPage() {
               {filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-4 py-10 text-center text-sm text-gray-500"
                   >
                     No requests match &ldquo;{query}&rdquo;
@@ -238,20 +287,9 @@ export default function RoleChangeRequestsPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-divider px-4 py-3">
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            <ArrowLeft size={14} /> Previous
-          </button>
-          <span className="text-sm text-gray-500">Page 1 of 1</span>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            Next <ArrowRight size={14} />
-          </button>
+        <div className="px-4 py-3 text-sm text-gray-500">
+          {filtered.length} record{filtered.length === 1 ? "" : "s"} · Page 1 of
+          1
         </div>
       </div>
 
