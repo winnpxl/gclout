@@ -1,11 +1,11 @@
 "use client";
+import { FilterDropdown } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { ContentDetailsModal } from "@/components/dashboard/ContentDetailsModal";
 import { contentItems, type ContentItem } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { useState } from "react";
 
 const statusStyles: Record<string, string> = {
   Active: "bg-green-50 text-green-600 border border-green-200",
@@ -17,7 +17,15 @@ function SearchBar({
   query,
   onChange,
   className,
+  type,
+  setType,
+  status,
+  setStatus,
 }: {
+  type: string;
+  setType: (v: string) => void;
+  status: string;
+  setStatus: (v: string) => void;
   query: string;
   onChange: (v: string) => void;
   className?: string;
@@ -37,17 +45,29 @@ function SearchBar({
           className="w-full rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
-      <button
-        type="button"
-        className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-      >
-        Filter <ListFilter size={14} className="text-gray-500" />
-      </button>
+      <FilterDropdown
+        fields={[
+          {
+            label: "Content type",
+            value: type,
+            onChange: setType,
+            options: Array.from(new Set(contentItems.map((i) => i.type))),
+          },
+          {
+            label: "Status",
+            value: status,
+            onChange: setStatus,
+            options: ["Active", "Under review", "Closed"],
+          },
+        ]}
+      />
     </div>
   );
 }
 
 export default function ContentManagementPage() {
+  const [type, setType] = useState("");
+  const [status, setStatus] = useState("");
   const [query, setQuery] = useState("");
   const [items, setItems] = useState(contentItems);
   const [selected, setSelected] = useState<ContentItem | null>(null);
@@ -55,13 +75,16 @@ export default function ContentManagementPage() {
   const q = query.trim().toLowerCase();
   // Tolerate simple plurals: "petitions" should match "Petition".
   const term = q.replace(/s$/, "");
-  const results = q
+  const searched = q
     ? items.filter((r) =>
         [r.title, r.description, r.author, r.type, r.id, r.keywords].some((f) =>
-          f.toLowerCase().includes(term)
-        )
+          f.toLowerCase().includes(term),
+        ),
       )
-    : [];
+    : items;
+  const results = searched.filter(
+    (i) => (!type || i.type === type) && (!status || i.status === status),
+  );
 
   return (
     <main className="px-6 py-6 space-y-6">
@@ -74,12 +97,16 @@ export default function ContentManagementPage() {
         </p>
       </div>
 
-      {!q ? (
+      {!q && !type && !status ? (
         <div className="flex flex-col items-center pt-24">
           <p className="text-sm text-gray-500">
             Start by searching for a post/petition
           </p>
           <SearchBar
+            type={type}
+            setType={setType}
+            status={status}
+            setStatus={setStatus}
             query={query}
             onChange={setQuery}
             className="mt-4 w-full max-w-xl"
@@ -87,7 +114,15 @@ export default function ContentManagementPage() {
         </div>
       ) : (
         <>
-          <SearchBar query={query} onChange={setQuery} className="max-w-xl" />
+          <SearchBar
+            type={type}
+            setType={setType}
+            status={status}
+            setStatus={setStatus}
+            query={query}
+            onChange={setQuery}
+            className="max-w-xl"
+          />
 
           <h2 className="text-sm font-medium text-gray-700">
             &lsquo;{query}&rsquo; search result
@@ -130,7 +165,7 @@ export default function ContentManagementPage() {
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 text-xs font-medium",
-                        statusStyles[r.status]
+                        statusStyles[r.status],
                       )}
                     >
                       {r.status}
@@ -170,8 +205,8 @@ export default function ContentManagementPage() {
           onTakedown={(id) => {
             setItems((prev) =>
               prev.map((i) =>
-                i.id === id ? { ...i, status: "Closed" as const } : i
-              )
+                i.id === id ? { ...i, status: "Closed" as const } : i,
+              ),
             );
             setSelected(null);
           }}

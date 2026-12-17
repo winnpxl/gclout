@@ -1,41 +1,56 @@
 "use client";
+import { DetailButton, Popup } from "@/components/ui/Interactions";
 
-import { useRef, useState } from "react";
-import { TextAlignLeftIcon as AlignLeft } from "@phosphor-icons/react/dist/ssr/TextAlignLeft";
+import { politicians, users } from "@/lib/mock-data";
+import { cn } from "@/lib/utils";
 import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { AtIcon as AtSign } from "@phosphor-icons/react/dist/ssr/At";
-import { TextBIcon as Bold } from "@phosphor-icons/react/dist/ssr/TextB";
 import { BuildingsIcon as Building2 } from "@phosphor-icons/react/dist/ssr/Buildings";
-import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
 import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
-import { NotePencilIcon as FilePenLine } from "@phosphor-icons/react/dist/ssr/NotePencil";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/dist/ssr/CloudArrowUp";
 import { GlobeIcon as Globe } from "@phosphor-icons/react/dist/ssr/Globe";
-import { TextHOneIcon as Heading1 } from "@phosphor-icons/react/dist/ssr/TextHOne";
-import { TextHTwoIcon as Heading2 } from "@phosphor-icons/react/dist/ssr/TextHTwo";
-import { ImageIcon as ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
 import { ImageSquareIcon as ImagePlus } from "@phosphor-icons/react/dist/ssr/ImageSquare";
-import { TextItalicIcon as Italic } from "@phosphor-icons/react/dist/ssr/TextItalic";
 import { LinkSimpleIcon as Link2 } from "@phosphor-icons/react/dist/ssr/LinkSimple";
 import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/ssr/ListBullets";
-import { ListNumbersIcon as ListOrdered } from "@phosphor-icons/react/dist/ssr/ListNumbers";
 import { ListChecksIcon as ListTodo } from "@phosphor-icons/react/dist/ssr/ListChecks";
+import { ListNumbersIcon as ListOrdered } from "@phosphor-icons/react/dist/ssr/ListNumbers";
 import { LockSimpleIcon as Lock } from "@phosphor-icons/react/dist/ssr/LockSimple";
-import { QuotesIcon as Quote } from "@phosphor-icons/react/dist/ssr/Quotes";
 import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { NotePencilIcon as FilePenLine } from "@phosphor-icons/react/dist/ssr/NotePencil";
+import { QuotesIcon as Quote } from "@phosphor-icons/react/dist/ssr/Quotes";
 import { SmileyIcon as Smile } from "@phosphor-icons/react/dist/ssr/Smiley";
 import { SparkleIcon as Sparkles } from "@phosphor-icons/react/dist/ssr/Sparkle";
-import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/dist/ssr/CloudArrowUp";
+import { TextAlignLeftIcon as AlignLeft } from "@phosphor-icons/react/dist/ssr/TextAlignLeft";
+import { TextBIcon as Bold } from "@phosphor-icons/react/dist/ssr/TextB";
+import { TextHOneIcon as Heading1 } from "@phosphor-icons/react/dist/ssr/TextHOne";
+import { TextHTwoIcon as Heading2 } from "@phosphor-icons/react/dist/ssr/TextHTwo";
+import { TextItalicIcon as Italic } from "@phosphor-icons/react/dist/ssr/TextItalic";
 import { UserIcon as UserRound } from "@phosphor-icons/react/dist/ssr/User";
 import { UserCheckIcon as UserRoundCheck } from "@phosphor-icons/react/dist/ssr/UserCheck";
 import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
-import { politicians, users } from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
+import { useRef, useState } from "react";
 
 const MAX_IMAGES = 4;
 
 const quickEmojis = [
-  "😀", "😂", "😊", "😍", "🤔", "👍", "👏", "🙏",
-  "🔥", "🎉", "❤️", "💪", "🇳🇬", "🗳️", "📢", "✊",
+  "😀",
+  "😂",
+  "😊",
+  "😍",
+  "🤔",
+  "👍",
+  "👏",
+  "🙏",
+  "🔥",
+  "🎉",
+  "❤️",
+  "💪",
+  "🇳🇬",
+  "🗳️",
+  "📢",
+  "✊",
 ];
 
 const pollDurations = ["1 day", "3 days", "7 days", "2 weeks"];
@@ -104,7 +119,7 @@ function DurationPicker({
               }}
               className={cn(
                 "block w-full px-3 py-1.5 text-left text-sm hover:bg-gray-50",
-                d === value ? "font-medium text-primary" : "text-gray-700"
+                d === value ? "font-medium text-primary" : "text-gray-700",
               )}
             >
               {d}
@@ -206,7 +221,9 @@ function PanelHeader({
         disabled={!canSave}
         className={cn(
           "rounded-lg px-4 py-1.5 text-sm font-medium text-white",
-          canSave ? "bg-primary hover:bg-blue-700" : "bg-blue-300 cursor-not-allowed"
+          canSave
+            ? "bg-primary hover:bg-blue-700"
+            : "bg-blue-300 cursor-not-allowed",
         )}
       >
         Save
@@ -280,7 +297,7 @@ function TagPeoplePanel({
         .filter(
           (u) =>
             u.name.toLowerCase().includes(q) &&
-            !selected.some((s) => s.name === u.name)
+            !selected.some((s) => s.name === u.name),
         )
         .slice(0, 5)
     : [];
@@ -366,16 +383,51 @@ function ComposerToolbar({
 }) {
   return (
     <div className="flex items-center gap-4 text-gray-500">
-      <button type="button" aria-label="Add image" onClick={onAddImage} className="hover:text-primary">
+      <button
+        type="button"
+        aria-label="Add image"
+        onClick={onAddImage}
+        className="hover:text-primary"
+      >
         <ImagePlus size={17} />
       </button>
       <EmojiPicker onPick={onEmoji} />
-      <button type="button" aria-label="Add poll" onClick={onTogglePoll} className="hover:text-primary">
+      <button
+        type="button"
+        aria-label="Add poll"
+        onClick={onTogglePoll}
+        className="hover:text-primary"
+      >
         <ListTodo size={17} />
       </button>
-      <button type="button" aria-label="Tag organization" className="hover:text-primary">
-        <Building2 size={17} />
-      </button>
+      <Popup
+        label="Tag an organization"
+        trigger={
+          <button
+            type="button"
+            aria-label="Tag organization"
+            className="hover:text-primary"
+          >
+            <Building2 size={17} />
+          </button>
+        }
+      >
+        <label className="block text-sm text-gray-700">
+          Organization name
+          <input
+            type="text"
+            placeholder="Type name and press Enter"
+            className="mt-2 w-full rounded-lg border border-control p-2 text-sm"
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && event.currentTarget.value.trim()) {
+                event.preventDefault();
+                onEmoji(` @${event.currentTarget.value.trim()} `);
+                event.currentTarget.value = "";
+              }
+            }}
+          />
+        </label>
+      </Popup>
       <button
         type="button"
         aria-label="Create integrity poll"
@@ -384,12 +436,18 @@ function ComposerToolbar({
       >
         <AlignLeft size={17} />
       </button>
-      <button
-        type="button"
-        className="flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-medium text-primary hover:bg-blue-100"
+      <DetailButton
+        title="AI Compose"
+        className="flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm text-primary"
+        content={
+          <p className="text-sm text-gray-600">
+            AI generation is not connected in this preview. You can write your
+            post in the composer and use the formatting controls below.
+          </p>
+        }
       >
         <Sparkles size={13} /> AI Compose
-      </button>
+      </DetailButton>
     </div>
   );
 }
@@ -526,7 +584,7 @@ export function CreateContentModal({
                       <div
                         className={cn(
                           "mt-2 gap-2",
-                          images.length === 1 ? "block" : "grid grid-cols-3"
+                          images.length === 1 ? "block" : "grid grid-cols-3",
                         )}
                       >
                         {images.map((src, i) => (
@@ -537,7 +595,7 @@ export function CreateContentModal({
                               alt={description || `Attached image ${i + 1}`}
                               className={cn(
                                 "w-full rounded-xl object-cover",
-                                images.length === 1 ? "max-h-72" : "h-40"
+                                images.length === 1 ? "max-h-72" : "h-40",
                               )}
                             />
                             <button
@@ -545,7 +603,7 @@ export function CreateContentModal({
                               onClick={() => {
                                 URL.revokeObjectURL(src);
                                 setImages((prev) =>
-                                  prev.filter((s) => s !== src)
+                                  prev.filter((s) => s !== src),
                                 );
                               }}
                               aria-label={`Remove image ${i + 1}`}
@@ -599,7 +657,9 @@ export function CreateContentModal({
                           value={opt}
                           onChange={(e) =>
                             setOptions((prev) =>
-                              prev.map((o, j) => (j === i ? e.target.value : o))
+                              prev.map((o, j) =>
+                                j === i ? e.target.value : o,
+                              ),
                             )
                           }
                           className="w-full rounded-lg border border-border px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
@@ -662,7 +722,7 @@ export function CreateContentModal({
                   "rounded-lg px-5 py-2 text-sm font-medium text-white",
                   canPost
                     ? "bg-primary hover:bg-blue-700"
-                    : "bg-blue-300 cursor-not-allowed"
+                    : "bg-blue-300 cursor-not-allowed",
                 )}
               >
                 Post
@@ -714,7 +774,7 @@ function PollQuestion({
               value={opt}
               onChange={(e) =>
                 setOptions((prev) =>
-                  prev.map((o, j) => (j === i ? e.target.value : o))
+                  prev.map((o, j) => (j === i ? e.target.value : o)),
                 )
               }
               className="w-full rounded-lg border border-border px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
@@ -744,13 +804,14 @@ export function CreateIntegrityPollModal({
 }: CreateIntegrityPollModalProps) {
   const [subject, setSubject] = useState(politicians[0]);
   const [personQuery, setPersonQuery] = useState("");
+  const [duration, setDuration] = useState<string | null>(null);
   const [rating, setRating] = useState<number | null>(null);
 
   const q = personQuery.trim().toLowerCase();
   const personResults = q
     ? politicians
         .filter(
-          (p) => p.name.toLowerCase().includes(q) && p.name !== subject.name
+          (p) => p.name.toLowerCase().includes(q) && p.name !== subject.name,
         )
         .slice(0, 5)
     : [];
@@ -880,7 +941,7 @@ export function CreateIntegrityPollModal({
                       "flex flex-col items-center gap-2 rounded-xl border px-2 py-4 text-center",
                       rating === i
                         ? "border-primary bg-blue-50"
-                        : "border-border bg-surface hover:border-control"
+                        : "border-border bg-surface hover:border-control",
                     )}
                   >
                     <span className="text-2xl" aria-hidden>
@@ -901,18 +962,17 @@ export function CreateIntegrityPollModal({
 
         <div className="mt-6 flex items-center justify-between border-t border-divider pt-4">
           <div className="flex items-center gap-5">
-            <button
-              type="button"
-              className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900"
-            >
-              Select poll duration <ChevronDown size={14} />
-            </button>
+            <DurationPicker value={duration} onChange={setDuration} />
             <WhoCanSee />
           </div>
           <button
             type="button"
+            disabled={!duration}
             onClick={() => {
-              onPost(`Community integrity poll on ${subject.name}.`);
+              if (!duration) return;
+              onPost(
+                `Community integrity poll on ${subject.name}. Duration: ${duration}.`,
+              );
               onClose();
             }}
             className="rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white hover:bg-blue-700"
@@ -1035,19 +1095,49 @@ export function CreatePetitionModal({
               )}
             </div>
             <span className="mx-1 h-4 w-px bg-blue-200" />
-            <button type="button" aria-label="Bold" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("bold")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Bold"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("bold")}
+              className={toolbarBtn}
+            >
               <Bold size={15} />
             </button>
-            <button type="button" aria-label="Italic" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("italic")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Italic"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("italic")}
+              className={toolbarBtn}
+            >
               <Italic size={15} />
             </button>
-            <button type="button" aria-label="Heading 1" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("formatBlock", "H2")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Heading 1"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("formatBlock", "H2")}
+              className={toolbarBtn}
+            >
               <Heading1 size={15} />
             </button>
-            <button type="button" aria-label="Heading 2" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("formatBlock", "H3")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Heading 2"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("formatBlock", "H3")}
+              className={toolbarBtn}
+            >
               <Heading2 size={15} />
             </button>
-            <button type="button" aria-label="Quote" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("formatBlock", "BLOCKQUOTE")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Quote"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("formatBlock", "BLOCKQUOTE")}
+              className={toolbarBtn}
+            >
               <Quote size={15} />
             </button>
             <button
@@ -1074,10 +1164,22 @@ export function CreatePetitionModal({
             >
               <ImageIcon size={15} />
             </button>
-            <button type="button" aria-label="Bulleted list" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("insertUnorderedList")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Bulleted list"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("insertUnorderedList")}
+              className={toolbarBtn}
+            >
               <List size={15} />
             </button>
-            <button type="button" aria-label="Numbered list" onMouseDown={(e) => e.preventDefault()} onClick={() => exec("insertOrderedList")} className={toolbarBtn}>
+            <button
+              type="button"
+              aria-label="Numbered list"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("insertOrderedList")}
+              className={toolbarBtn}
+            >
               <ListOrdered size={15} />
             </button>
           </div>
@@ -1193,7 +1295,7 @@ export function CreatePetitionModal({
                 "rounded-lg px-5 py-2 text-sm font-medium text-white",
                 canContinue
                   ? "bg-primary hover:bg-blue-700"
-                  : "bg-blue-300 cursor-not-allowed"
+                  : "bg-blue-300 cursor-not-allowed",
               )}
             >
               Continue

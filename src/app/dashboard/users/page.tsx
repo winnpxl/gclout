@@ -1,20 +1,26 @@
 "use client";
-
-import { useState } from "react";
-import Link from "next/link";
-import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import {
-  SuspendUserModal,
+  useTableSelection,
+  SelectAll,
+  RowSelection,
+} from "@/components/ui/Interactions";
+import {
+  ChoiceDropdown,
+  FilterDropdown,
+  ExportButton,
+} from "@/components/ui/Interactions";
+
+import {
   ReactivateUserModal,
+  SuspendUserModal,
 } from "@/components/dashboard/modals";
 import { users as initialUsers, type UserStatus } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import Link from "next/link";
+import { useState } from "react";
 
 const statusStyles: Record<UserStatus, string> = {
   Active: "bg-green-50 text-green-600 border border-green-200",
@@ -45,55 +51,82 @@ type ModalState =
 
 export default function UsersPage() {
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [roleFilter, setRoleFilter] = useState("");
+  const [countryFilter, setCountryFilter] = useState("");
   const [userList, setUserList] = useState(initialUsers);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
 
   const q = query.trim().toLowerCase();
-  const filtered = q
+  const searchResults = q
     ? userList.filter((u) =>
         [u.name, u.email, u.phone, u.role].some((f) =>
-          f.toLowerCase().includes(q)
-        )
+          f.toLowerCase().includes(q),
+        ),
       )
     : userList;
+  const filtered = searchResults.filter(
+    (r) =>
+      (!statusFilter || r.status === statusFilter) &&
+      (!roleFilter || r.role === roleFilter) &&
+      (!countryFilter || (r.profile?.country ?? "Nigeria") === countryFilter),
+  );
 
   function setStatus(email: string, status: UserStatus) {
     setUserList((prev) =>
-      prev.map((u) => (u.email === email ? { ...u, status } : u))
+      prev.map((u) => (u.email === email ? { ...u, status } : u)),
     );
   }
 
+  const selection = useTableSelection(filtered.map((user) => user.email));
   return (
-    <main className="space-y-6 px-4 py-6 sm:px-6" onClick={() => setMenuFor(null)}>
+    <main
+      className="space-y-6 px-4 py-6 sm:px-6"
+      onClick={() => setMenuFor(null)}
+    >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
-            All users
-          </h1>
+          <h1 className="text-2xl font-semibold text-gray-900">All users</h1>
           <p className="mt-1 text-sm text-gray-500">
             View and manage existing user accounts and permissions.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
+          <ChoiceDropdown
+            label="Choose country"
+            value={countryFilter}
+            options={["Nigeria"]}
+            onChange={setCountryFilter}
+          />
+          <FilterDropdown
+            fields={[
+              {
+                label: "Status",
+                value: statusFilter,
+                options: ["Active", "Suspended"],
+                onChange: setStatusFilter,
+              },
+              {
+                label: "Role",
+                value: roleFilter,
+                options: Array.from(new Set(userList.map((u) => u.role))),
+                onChange: setRoleFilter,
+              },
+            ]}
+          />
+          <ExportButton
+            rows={filtered.filter(
+              (r) =>
+                !filtered.some((item) => selection.selected.has(item.email)) ||
+                selection.selected.has(r.email),
+            )}
+            filename={"users"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Choose country <ChevronDown size={14} className="text-gray-400" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            Filter <ListFilter size={14} className="text-gray-500" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export
+          </ExportButton>
         </div>
       </div>
 
@@ -114,30 +147,46 @@ export default function UsersPage() {
       <div className="rounded-xl border border-border bg-surface">
         {/* Scrolls sideways when the screen is too narrow for every column. */}
         <div className="max-xl:overflow-x-auto">
-          <table className="w-full">
+          <table aria-label="All users" className="w-full">
             <thead className="border-b border-divider bg-gray-50/50">
               <tr>
-                {["Name", "Email", "Phone Number", "Role", "Status", "Last login", ""].map(
-                  (h, i) => (
-                    <th
-                      key={i}
-                      className="px-4 py-3 text-left text-xs font-medium text-gray-500"
-                    >
-                      {h}
-                    </th>
-                  )
-                )}
+                <th scope="col" className="selection-cell w-10 px-4 py-3">
+                  <SelectAll selection={selection} label="Select all records" />
+                </th>
+                {[
+                  "Name",
+                  "Email",
+                  "Phone Number",
+                  "Role",
+                  "Status",
+                  "Last login",
+                  "",
+                ].map((h, i) => (
+                  <th
+                    key={i}
+                    className="px-4 py-3 text-left text-xs font-medium text-gray-500"
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">
               {filtered.map((user, i) => (
                 <tr key={user.email} className="hover:bg-gray-50/50">
+                  <td className="selection-cell w-10 px-4 py-3">
+                    <RowSelection
+                      selection={selection}
+                      id={user.email}
+                      label={"Select " + user.email}
+                    />
+                  </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-3">
                       <span
                         className={cn(
                           "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                          avatarColors[i % avatarColors.length]
+                          avatarColors[i % avatarColors.length],
                         )}
                       >
                         {initials(user.name)}
@@ -147,14 +196,20 @@ export default function UsersPage() {
                       </span>
                     </div>
                   </td>
-                  <td className="px-4 py-4 text-sm text-gray-600">{user.email}</td>
-                  <td className="px-4 py-4 text-sm text-gray-600">{user.phone}</td>
-                  <td className="px-4 py-4 text-sm text-gray-600">{user.role}</td>
+                  <td className="px-4 py-4 text-sm text-gray-600">
+                    {user.email}
+                  </td>
+                  <td className="px-4 py-4 text-sm text-gray-600">
+                    {user.phone}
+                  </td>
+                  <td className="px-4 py-4 text-sm text-gray-600">
+                    {user.role}
+                  </td>
                   <td className="px-4 py-4">
                     <span
                       className={cn(
                         "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
-                        statusStyles[user.status]
+                        statusStyles[user.status],
                       )}
                     >
                       {user.status}
@@ -163,7 +218,12 @@ export default function UsersPage() {
                   <td className="px-4 py-4 text-sm text-gray-600">
                     {user.lastLogin}
                   </td>
-                  <td className="relative px-4 py-4">
+                  <td
+                    className={cn(
+                      "relative px-4 py-4",
+                      menuFor === user.email && "z-50",
+                    )}
+                  >
                     <button
                       type="button"
                       aria-label={`Actions for ${user.name}`}
@@ -230,7 +290,7 @@ export default function UsersPage() {
               {filtered.length === 0 && (
                 <tr>
                   <td
-                    colSpan={7}
+                    colSpan={8}
                     className="px-4 py-10 text-center text-sm text-gray-500"
                   >
                     No users match &ldquo;{query}&rdquo;
@@ -241,45 +301,9 @@ export default function UsersPage() {
           </table>
         </div>
 
-        <div className="flex items-center justify-between border-t border-divider px-4 py-3">
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            <ArrowLeft size={14} /> Previous
-          </button>
-          <div className="hidden items-center gap-1 text-sm sm:flex">
-            {[1, 2, 3].map((n) => (
-              <button
-                key={n}
-                type="button"
-                className={cn(
-                  "h-8 w-8 rounded-md",
-                  n === 1
-                    ? "bg-gray-100 font-medium text-gray-900"
-                    : "text-gray-600 hover:bg-gray-50"
-                )}
-              >
-                {n}
-              </button>
-            ))}
-            <span className="px-1 text-gray-400">…</span>
-            {[8, 9, 10].map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="h-8 w-8 rounded-md text-gray-600 hover:bg-gray-50"
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            Next <ArrowRight size={14} />
-          </button>
+        <div className="px-4 py-3 text-sm text-gray-500">
+          {filtered.length} record{filtered.length === 1 ? "" : "s"} · Page 1 of
+          1
         </div>
       </div>
 

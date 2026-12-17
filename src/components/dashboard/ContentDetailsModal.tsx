@@ -1,13 +1,14 @@
 "use client";
+import { DetailButton } from "@/components/ui/Interactions";
 
-import { useState } from "react";
+import type { ContentItem } from "@/lib/mock-data";
 import { ArchiveIcon as Archive } from "@phosphor-icons/react/dist/ssr/Archive";
 import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
 import { PenIcon as PenLine } from "@phosphor-icons/react/dist/ssr/Pen";
 import { ShieldWarningIcon as ShieldAlert } from "@phosphor-icons/react/dist/ssr/ShieldWarning";
 import { TrashIcon as Trash2 } from "@phosphor-icons/react/dist/ssr/Trash";
 import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
-import type { ContentItem } from "@/lib/mock-data";
+import { useState } from "react";
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
@@ -62,7 +63,9 @@ export function ContentDetailsModal({
         className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-2xl bg-surface shadow-xl"
       >
         <div className="flex items-center justify-between px-5 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">Content details</h2>
+          <h2 className="text-sm font-semibold text-gray-900">
+            Content details
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -98,7 +101,9 @@ export function ContentDetailsModal({
 
           {item.kind === "media" && (
             <>
-              <p className="text-sm leading-relaxed text-gray-800">{item.body}</p>
+              <p className="text-sm leading-relaxed text-gray-800">
+                {item.body}
+              </p>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 {Array.from({ length: item.images ?? 0 }).map((_, i) => (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -138,7 +143,10 @@ export function ContentDetailsModal({
 
               <SectionTitle>Poll Analytics</SectionTitle>
               <div className="mt-2 divide-y divide-gray-50">
-                <MetaRow label="Total votes" value={item.pollTotalVotes ?? "—"} />
+                <MetaRow
+                  label="Total votes"
+                  value={item.pollTotalVotes ?? "—"}
+                />
                 {item.pollOptions?.map((opt, i) => (
                   <MetaRow
                     key={opt.label}
@@ -226,12 +234,17 @@ export function ContentDetailsModal({
             Actions
           </h3>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button
-              type="button"
-              className="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900"
+            <DetailButton
+              title="Appeal"
+              className="flex items-center gap-2 text-sm text-gray-700"
+              content={
+                <p className="text-sm text-gray-600">
+                  No appeal has been submitted for {item.title}.
+                </p>
+              }
             >
               <Eye size={15} /> View appeal
-            </button>
+            </DetailButton>
             <button
               type="button"
               onClick={() => onTakedown(item.id)}
@@ -239,12 +252,24 @@ export function ContentDetailsModal({
             >
               <Archive size={15} /> Takedown post
             </button>
-            <button
-              type="button"
-              className="flex items-center gap-2 text-sm font-medium text-amber-600 hover:text-amber-700"
+            <DetailButton
+              title="Warning to author"
+              className="flex items-center gap-2 text-sm text-amber-600"
+              content={
+                <div className="space-y-3 text-sm text-gray-600">
+                  <p>
+                    Review the content and contact {item.author} through
+                    Messages. Warning delivery is not connected to a
+                    notification service.
+                  </p>
+                  <a href="/dashboard/messages" className="text-primary">
+                    Open messages
+                  </a>
+                </div>
+              }
             >
               <ShieldAlert size={15} /> Send warning
-            </button>
+            </DetailButton>
             <button
               type="button"
               onClick={() => onDelete(item.id)}

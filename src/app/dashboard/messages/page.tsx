@@ -1,13 +1,6 @@
 "use client";
+import { DetailButton, FilterDropdown } from "@/components/ui/Interactions";
 
-import { useEffect, useRef, useState } from "react";
-import { FileTextIcon as FileText } from "@phosphor-icons/react/dist/ssr/FileText";
-import { ImageSquareIcon as ImagePlus } from "@phosphor-icons/react/dist/ssr/ImageSquare";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { PenIcon as PenLine } from "@phosphor-icons/react/dist/ssr/Pen";
-import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import {
   conversations as initialConversations,
   messageDirectory,
@@ -15,6 +8,13 @@ import {
   type Conversation,
 } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { FileTextIcon as FileText } from "@phosphor-icons/react/dist/ssr/FileText";
+import { ImageSquareIcon as ImagePlus } from "@phosphor-icons/react/dist/ssr/ImageSquare";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { PenIcon as PenLine } from "@phosphor-icons/react/dist/ssr/Pen";
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
+import { useEffect, useRef, useState } from "react";
 
 const avatarColors = [
   "bg-rose-100 text-rose-700",
@@ -43,7 +43,7 @@ function Avatar({ name, size = "h-10 w-10" }: { name: string; size?: string }) {
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full text-xs font-semibold",
         size,
-        color
+        color,
       )}
     >
       {initials(name)}
@@ -65,8 +65,7 @@ function NewMessageModal({ onClose, onStart }: NewMessageModalProps) {
   const q = query.trim().toLowerCase();
   const results = messageDirectory.filter(
     (p) =>
-      !selected.includes(p.name) &&
-      (!q || p.name.toLowerCase().includes(q))
+      !selected.includes(p.name) && (!q || p.name.toLowerCase().includes(q)),
   );
 
   return (
@@ -158,7 +157,7 @@ function NewMessageModal({ onClose, onStart }: NewMessageModalProps) {
               "rounded-lg px-4 py-2 text-sm font-medium text-white",
               selected.length > 0
                 ? "bg-primary hover:bg-blue-700"
-                : "bg-blue-300 cursor-not-allowed"
+                : "bg-blue-300 cursor-not-allowed",
             )}
           >
             Start conversation
@@ -171,7 +170,13 @@ function NewMessageModal({ onClose, onStart }: NewMessageModalProps) {
 
 /* ------------------------------- Chat thread ------------------------------ */
 
-function MessageBubble({ msg, senderName }: { msg: ChatMessage; senderName: string }) {
+function MessageBubble({
+  msg,
+  senderName,
+}: {
+  msg: ChatMessage;
+  senderName: string;
+}) {
   const isYou = msg.from === "you";
 
   const content = msg.attachment ? (
@@ -192,7 +197,7 @@ function MessageBubble({ msg, senderName }: { msg: ChatMessage; senderName: stri
     <div
       className={cn(
         "max-w-md rounded-xl px-4 py-2.5 text-sm",
-        isYou ? "bg-primary text-white" : "bg-gray-100 text-gray-800"
+        isYou ? "bg-primary text-white" : "bg-gray-100 text-gray-800",
       )}
     >
       {msg.text}
@@ -238,6 +243,12 @@ function MessageBubble({ msg, senderName }: { msg: ChatMessage; senderName: stri
 export default function MessagesPage() {
   const [convos, setConvos] = useState(initialConversations);
   const [activeId, setActiveId] = useState("boma-ogan");
+  const [unreadFilter, setUnreadFilter] = useState("");
+  const [attachment, setAttachment] = useState<{
+    name: string;
+    size: string;
+  } | null>(null);
+  const attachmentRef = useRef<HTMLInputElement>(null);
   const [listQuery, setListQuery] = useState("");
   const [draft, setDraft] = useState("");
   const [newMessageOpen, setNewMessageOpen] = useState(false);
@@ -246,13 +257,16 @@ export default function MessagesPage() {
   const active = convos.find((c) => c.id === activeId) ?? convos[0];
 
   const q = listQuery.trim().toLowerCase();
-  const filtered = q
+  const searched = q
     ? convos.filter(
         (c) =>
           c.name.toLowerCase().includes(q) ||
-          c.snippet.toLowerCase().includes(q)
+          c.snippet.toLowerCase().includes(q),
       )
     : convos;
+  const filtered = searched.filter(
+    (c) => !unreadFilter || (unreadFilter === "Unread" ? c.unread : !c.unread),
+  );
 
   useEffect(() => {
     threadRef.current?.scrollTo({ top: threadRef.current.scrollHeight });
@@ -261,13 +275,13 @@ export default function MessagesPage() {
   function openConversation(id: string) {
     setActiveId(id);
     setConvos((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, unread: false } : c))
+      prev.map((c) => (c.id === id ? { ...c, unread: false } : c)),
     );
   }
 
   function sendMessage() {
     const text = draft.trim();
-    if (!text) return;
+    if (!text && !attachment) return;
     setConvos((prev) =>
       prev.map((c) =>
         c.id === active.id
@@ -281,14 +295,16 @@ export default function MessagesPage() {
                   id: `m${Date.now()}`,
                   from: "you" as const,
                   text,
+                  attachment: attachment ?? undefined,
                   time: "Just now",
                 },
               ],
             }
-          : c
-      )
+          : c,
+      ),
     );
     setDraft("");
+    setAttachment(null);
   }
 
   function startConversation(names: string[]) {
@@ -326,13 +342,16 @@ export default function MessagesPage() {
             >
               <PenLine size={14} /> New
             </button>
-            <button
-              type="button"
-              aria-label="Filter conversations"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-gray-500 hover:bg-gray-50"
-            >
-              <ListFilter size={15} />
-            </button>
+            <FilterDropdown
+              fields={[
+                {
+                  label: "Conversations",
+                  value: unreadFilter,
+                  options: ["Unread", "Read"],
+                  onChange: setUnreadFilter,
+                },
+              ]}
+            />
           </div>
         </div>
 
@@ -358,14 +377,14 @@ export default function MessagesPage() {
               onClick={() => openConversation(c.id)}
               className={cn(
                 "flex w-full gap-3 border-b border-divider px-4 py-4 text-left",
-                c.id === active.id ? "bg-gray-50" : "hover:bg-gray-50/60"
+                c.id === active.id ? "bg-gray-50" : "hover:bg-gray-50/60",
               )}
             >
               <div className="flex items-start gap-2">
                 <span
                   className={cn(
                     "mt-4 h-2 w-2 shrink-0 rounded-full",
-                    c.unread ? "bg-primary" : "bg-transparent"
+                    c.unread ? "bg-primary" : "bg-transparent",
                   )}
                 />
                 <Avatar name={c.name} />
@@ -409,15 +428,23 @@ export default function MessagesPage() {
               )}
             </div>
           </div>
-          <button
-            type="button"
-            className="rounded-lg border border-border px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+          <DetailButton
+            title={active.name}
+            content={
+              <div className="space-y-2 text-sm text-gray-600">
+                <p>{active.role ?? "Gclout member"}</p>
+                <p>{active.messages.length} messages in this conversation.</p>
+              </div>
+            }
           >
             View profile
-          </button>
+          </DetailButton>
         </div>
 
-        <div ref={threadRef} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <div
+          ref={threadRef}
+          className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5"
+        >
           {active.messages.map((msg, i) => {
             const showTodayDivider =
               msg.time.startsWith("Today") &&
@@ -460,6 +487,33 @@ export default function MessagesPage() {
         </div>
 
         <div className="px-6 pb-5">
+          <input
+            ref={attachmentRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file)
+                setAttachment({
+                  name: file.name,
+                  size: `${Math.ceil(file.size / 1024)} KB`,
+                });
+              e.target.value = "";
+            }}
+          />
+          {attachment && (
+            <div className="mb-2 flex items-center gap-3 text-sm text-gray-600">
+              {attachment.name}
+              <button
+                type="button"
+                onClick={() => setAttachment(null)}
+                className="text-primary"
+              >
+                Remove
+              </button>
+            </div>
+          )}
           <div className="flex items-center gap-3 rounded-full border border-border bg-gray-50 px-3 py-2">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-primary">
               JA
@@ -469,10 +523,12 @@ export default function MessagesPage() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               placeholder="send a message..."
+              style={{ backgroundColor: "transparent", outline: "none", boxShadow: "none" }}
               className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />
             <button
               type="button"
+              onClick={() => attachmentRef.current?.click()}
               aria-label="Attach image"
               className="text-gray-400 hover:text-gray-600"
             >

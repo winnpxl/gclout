@@ -408,3 +408,76 @@ button:disabled {
     min-height: 2.75rem;
   }
 }
+
+/* Keep selection columns stable; reveal only the hovered row's control. */
+.table-select-checkbox {
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  table .table-select-checkbox {
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  table tr:hover .table-select-checkbox,
+  table .table-select-checkbox:checked,
+  table .table-select-checkbox:indeterminate,
+  table .table-select-checkbox:focus-visible {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    transition-duration: 180ms;
+  }
+  /* Keyboard focus should feel immediate, without a decorative entrance. */
+  table .table-select-checkbox:focus-visible {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  table .table-select-checkbox {
+    transform: none;
+    transition: none;
+  }
+}
+tbody tr:has(.table-select-checkbox:checked) {
+  background-color: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+}
+
+/* Overlay selection in the original first-cell gutter, without an empty column. */
+table .selection-cell {
+  position: relative;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+}
+table .selection-cell .table-select-checkbox {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  margin: -0.5rem 0 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Make room within only the active row; never resize shared table columns. */
+@media (hover: hover) and (pointer: fine) {
+  table tr:has(> .selection-cell) > :not(.selection-cell) {
+    translate: 0;
+    transition: translate 180ms var(--ease-out);
+  }
+  table tr:has(> .selection-cell):hover > :not(.selection-cell),
+  table tr:has(> .selection-cell .table-select-checkbox:checked) > :not(.selection-cell),
+  table tr:has(> .selection-cell .table-select-checkbox:indeterminate) > :not(.selection-cell),
+  table tr:has(> .selection-cell .table-select-checkbox:focus-visible) > :not(.selection-cell) {
+    translate: 20px;
+  }
+  table tr:has(> .selection-cell .table-select-checkbox:focus-visible) > :not(.selection-cell) {
+    transition: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  table tr:has(> .selection-cell) > :not(.selection-cell) {
+    transition: none;
+  }
+}

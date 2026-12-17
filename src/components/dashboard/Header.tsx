@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { BellIcon as Bell } from "@phosphor-icons/react/dist/ssr/Bell";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { MobileMenuButton } from "@/components/dashboard/MobileNav";
+import { Notifications } from "@/components/dashboard/Notifications";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { useEffect, useState } from "react";
 
 function LiveClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -24,18 +24,28 @@ function LiveClock() {
 
   return (
     <time dateTime={now?.toISOString()} className="tabular-nums">
-      {now ? `${now.toLocaleDateString(undefined, {
-        weekday: "long", month: "short", day: "numeric", year: "numeric",
-      })} · ${now.toLocaleTimeString(undefined, {
-        hour: "2-digit", minute: "2-digit", second: "2-digit",
-      })}` : "Loading local time…"}
+      {now
+        ? `${now.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })} · ${now.toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })}`
+        : "Loading local time…"}
     </time>
   );
 }
 
 export function Header() {
   return (
-    <header style={{ backgroundColor: "var(--background)" }} className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6">
+    <header
+      style={{ backgroundColor: "var(--background)" }}
+      className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 sm:px-6"
+    >
       <div className="flex min-w-0 items-center gap-3">
         <MobileMenuButton />
         <div className="min-w-0">
@@ -62,13 +72,7 @@ export function Header() {
           />
         </div>
         <ThemeToggle />
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-gray-500 hover:bg-gray-50 hover:text-gray-700"
-        >
-          <Bell size={18} />
-        </button>
+        <Notifications />
       </div>
     </header>
   );

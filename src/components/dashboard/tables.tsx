@@ -1,6 +1,10 @@
-import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ArrowRightIcon as ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+"use client";
+import {
+  useTableSelection,
+  SelectAll,
+  RowSelection,
+} from "@/components/ui/Interactions";
+import { RecordActions } from "@/components/ui/Interactions";
 import {
   awaitingReview,
   topCampaigns,
@@ -29,7 +33,7 @@ function Pill({ text, className }: { text: string; className: string }) {
     <span
       className={cn(
         "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
-        className
+        className,
       )}
     >
       {text}
@@ -39,45 +43,8 @@ function Pill({ text, className }: { text: string; className: string }) {
 
 function Pagination() {
   return (
-    <div className="flex items-center justify-between gap-2 px-4 py-3">
-      <button
-        type="button"
-        className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-      >
-        <ArrowLeft size={14} /> Previous
-      </button>
-      <div className="hidden items-center gap-1 text-sm sm:flex">
-        {[1, 2, 3].map((n) => (
-          <button
-            key={n}
-            type="button"
-            className={cn(
-              "h-8 w-8 rounded-md",
-              n === 1
-                ? "bg-blue-50 text-primary font-medium"
-                : "text-gray-600 hover:bg-gray-50"
-            )}
-          >
-            {n}
-          </button>
-        ))}
-        <span className="px-1 text-gray-400">…</span>
-        {[8, 9, 10].map((n) => (
-          <button
-            key={n}
-            type="button"
-            className="h-8 w-8 rounded-md text-gray-600 hover:bg-gray-50"
-          >
-            {n}
-          </button>
-        ))}
-      </div>
-      <button
-        type="button"
-        className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-      >
-        Next <ArrowRight size={14} />
-      </button>
+    <div className="px-4 py-3 text-xs text-gray-500">
+      Showing all records · Page 1 of 1
     </div>
   );
 }
@@ -86,6 +53,7 @@ const th = "px-4 py-3 text-left text-xs font-medium text-gray-500";
 const td = "px-4 py-3 text-sm text-gray-700";
 
 export function AwaitingReviewTable() {
+  const selection = useTableSelection(awaitingReview.map((row) => row.id));
   return (
     <div className="rounded-xl border border-border bg-surface">
       <h3 className="px-4 pt-4 pb-2 text-sm font-semibold text-gray-900">
@@ -95,6 +63,9 @@ export function AwaitingReviewTable() {
         <table className="w-full">
           <thead className="border-y border-divider">
             <tr>
+              <th scope="col" className="selection-cell w-10 px-4 py-3">
+                <SelectAll selection={selection} label="Select all records" />
+              </th>
               <th className={th}>ID</th>
               <th className={th}>Author</th>
               <th className={th}>Type</th>
@@ -108,6 +79,13 @@ export function AwaitingReviewTable() {
           <tbody className="divide-y divide-gray-50">
             {awaitingReview.map((row) => (
               <tr key={row.id}>
+                <td className="selection-cell w-10 px-4 py-3">
+                  <RowSelection
+                    selection={selection}
+                    id={row.id}
+                    label={"Select " + row.id}
+                  />
+                </td>
                 <td className={td}>{row.id}</td>
                 <td className={td}>{row.author}</td>
                 <td className={td}>
@@ -115,16 +93,20 @@ export function AwaitingReviewTable() {
                 </td>
                 <td className={td}>{row.reason}</td>
                 <td className={td}>
-                  <Pill text={row.status} className={statusStyles[row.status]} />
+                  <Pill
+                    text={row.status}
+                    className={statusStyles[row.status]}
+                  />
                 </td>
                 <td className={td}>
-                  <Pill text={row.priority} className={priorityStyles[row.priority]} />
+                  <Pill
+                    text={row.priority}
+                    className={priorityStyles[row.priority]}
+                  />
                 </td>
                 <td className={td}>{row.timestamp}</td>
                 <td className={td}>
-                  <button type="button" aria-label={`Actions for ${row.id}`} className="text-gray-400 hover:text-gray-600">
-                    <MoreVertical size={14} />
-                  </button>
+                  <RecordActions record={row} title={row.id} />
                 </td>
               </tr>
             ))}
@@ -137,6 +119,7 @@ export function AwaitingReviewTable() {
 }
 
 export function TopCampaignsTable() {
+  const selection = useTableSelection(topCampaigns.map((row) => row.campaign));
   return (
     <div className="rounded-xl border border-border bg-surface">
       <h3 className="px-4 pt-4 pb-2 text-sm font-semibold text-gray-900">
@@ -146,6 +129,9 @@ export function TopCampaignsTable() {
         <table className="w-full">
           <thead className="border-y border-divider">
             <tr>
+              <th scope="col" className="selection-cell w-10 px-4 py-3">
+                <SelectAll selection={selection} label="Select all records" />
+              </th>
               <th className={th}>Campaign</th>
               <th className={th}>Type</th>
               <th className={th}>Status</th>
@@ -159,12 +145,22 @@ export function TopCampaignsTable() {
           <tbody className="divide-y divide-gray-50">
             {topCampaigns.map((row) => (
               <tr key={row.campaign}>
+                <td className="selection-cell w-10 px-4 py-3">
+                  <RowSelection
+                    selection={selection}
+                    id={row.campaign}
+                    label={"Select " + row.campaign}
+                  />
+                </td>
                 <td className={td}>{row.campaign}</td>
                 <td className={td}>
                   <Pill text={row.type} className="bg-gray-100 text-gray-600" />
                 </td>
                 <td className={td}>
-                  <Pill text={row.status} className={statusStyles[row.status]} />
+                  <Pill
+                    text={row.status}
+                    className={statusStyles[row.status]}
+                  />
                 </td>
                 <td className={td}>{row.reach}</td>
                 <td className={td}>
@@ -179,9 +175,7 @@ export function TopCampaignsTable() {
                 <td className={td}>{row.clicks}</td>
                 <td className={td}>{row.roi}</td>
                 <td className={td}>
-                  <button type="button" aria-label={`Actions for ${row.campaign}`} className="text-gray-400 hover:text-gray-600">
-                    <MoreVertical size={14} />
-                  </button>
+                  <RecordActions record={row} title={row.campaign} />
                 </td>
               </tr>
             ))}

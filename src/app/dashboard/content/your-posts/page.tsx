@@ -1,12 +1,6 @@
 "use client";
+import { RecordActions, ReminderButton } from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
-import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
-import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
-import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/dist/ssr/DotsThree";
-import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
-import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
 import {
   CreateContentModal,
   CreateIntegrityPollModal,
@@ -15,6 +9,12 @@ import {
 } from "@/components/dashboard/composer";
 import { adminPosts, type AdminPostKind } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
+import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
+import { useState } from "react";
 
 const tabs: { label: string; kind: AdminPostKind | "all" }[] = [
   { label: "All", kind: "all" },
@@ -47,7 +47,7 @@ function PollCard({
         if (j === i) return v + 1;
         if (j === voted) return v - 1;
         return v;
-      })
+      }),
     );
     setVoted(i);
   }
@@ -65,7 +65,7 @@ function PollCard({
               "relative w-full overflow-hidden rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
               voted === i
                 ? "border-primary text-gray-900"
-                : "border-border text-gray-800 hover:border-primary hover:bg-blue-50"
+                : "border-border text-gray-800 hover:border-primary hover:bg-blue-50",
             )}
           >
             {voted !== null && (
@@ -112,12 +112,7 @@ function EventEmbed() {
           <div className="text-xs text-blue-100">Coming Up</div>
           <div className="text-sm font-medium">15th May at 8:30pm</div>
         </div>
-        <button
-          type="button"
-          className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-primary hover:bg-blue-50"
-        >
-          Remind me
-        </button>
+        <ReminderButton />
       </div>
     </div>
   );
@@ -213,7 +208,7 @@ export default function YourPostsPage() {
               "-mb-px border-b-2 pb-3 text-sm transition-colors",
               tab === t.kind
                 ? "border-primary font-medium text-primary"
-                : "border-transparent text-gray-500 hover:text-gray-700"
+                : "border-transparent text-gray-500 hover:text-gray-700",
             )}
           >
             {t.label}
@@ -242,7 +237,11 @@ export default function YourPostsPage() {
                       <span className="text-sm font-semibold text-gray-900">
                         G-clout
                       </span>
-                      <BadgeCheck size={15} weight="fill" className="text-primary" />
+                      <BadgeCheck
+                        size={15}
+                        weight="fill"
+                        className="text-primary"
+                      />
                     </div>
                     <div className="text-xs text-gray-500">
                       Official platform account
@@ -251,13 +250,7 @@ export default function YourPostsPage() {
                 </div>
                 <div className="flex items-center gap-3 text-gray-400">
                   <span className="text-xs">{post.postedAgo}</span>
-                  <button
-                    type="button"
-                    aria-label={`Actions for ${post.id}`}
-                    className="hover:text-gray-600"
-                  >
-                    <MoreHorizontal size={16} />
-                  </button>
+                  <RecordActions record={post} title="Post details" />
                 </div>
               </div>
 
@@ -267,7 +260,7 @@ export default function YourPostsPage() {
                 <div
                   className={cn(
                     "mt-3 gap-2",
-                    post.images.length === 1 ? "block" : "grid grid-cols-3"
+                    post.images.length === 1 ? "block" : "grid grid-cols-3",
                   )}
                 >
                   {post.images.map((src, i) => (
@@ -278,7 +271,7 @@ export default function YourPostsPage() {
                       alt={`Post image ${i + 1}`}
                       className={cn(
                         "w-full rounded-xl object-cover",
-                        post.images!.length === 1 ? "max-h-80" : "h-40"
+                        post.images!.length === 1 ? "max-h-80" : "h-40",
                       )}
                     />
                   ))}

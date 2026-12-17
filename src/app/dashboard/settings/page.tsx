@@ -1,29 +1,35 @@
 "use client";
+import {
+  FilterDropdown,
+  RecordActions,
+  SelectAll,
+  ExportButton,
+  useTableSelection,
+  RowSelection,
+} from "@/components/ui/Interactions";
 
-import { useRef, useState } from "react";
-import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
-import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { useTheme, type Theme } from "@/components/theme/ThemeProvider";
+import { Logo } from "@/components/ui/Logo";
+import { cn } from "@/lib/utils";
+import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/dist/ssr/CloudArrowUp";
+import { EnvelopeIcon as Mail } from "@phosphor-icons/react/dist/ssr/Envelope";
 import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
 import { EyeSlashIcon as EyeOff } from "@phosphor-icons/react/dist/ssr/EyeSlash";
 import { GlobeIcon as Globe } from "@phosphor-icons/react/dist/ssr/Globe";
 import { InfoIcon as Info } from "@phosphor-icons/react/dist/ssr/Info";
-import { FunnelIcon as ListFilter } from "@phosphor-icons/react/dist/ssr/Funnel";
-import { EnvelopeIcon as Mail } from "@phosphor-icons/react/dist/ssr/Envelope";
+import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { MonitorIcon as Monitor } from "@phosphor-icons/react/dist/ssr/Monitor";
 import { MoonIcon as Moon } from "@phosphor-icons/react/dist/ssr/Moon";
-import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
 import { PencilSimpleIcon as Pencil } from "@phosphor-icons/react/dist/ssr/PencilSimple";
-import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
-import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
 import { SunIcon as Sun } from "@phosphor-icons/react/dist/ssr/Sun";
 import { TrashIcon as Trash2 } from "@phosphor-icons/react/dist/ssr/Trash";
 import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { CloudArrowUpIcon as UploadCloud } from "@phosphor-icons/react/dist/ssr/CloudArrowUp";
 import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
-import { Logo } from "@/components/ui/Logo";
-import { useTheme, type Theme } from "@/components/theme/ThemeProvider";
-import { cn } from "@/lib/utils";
+import { useRef, useState } from "react";
 
 const tabs = [
   "Profile",
@@ -110,7 +116,10 @@ function SaveBar({ onSave, saved }: { onSave: () => void; saved: boolean }) {
   return (
     <div className="settings-savebar flex items-center justify-end gap-3 border-t border-border bg-surface py-4">
       {saved && (
-        <span role="status" className="flex items-center gap-1 text-sm text-green-600">
+        <span
+          role="status"
+          className="flex items-center gap-1 text-sm text-green-600"
+        >
           <Check size={14} /> Saved
         </span>
       )}
@@ -234,7 +243,9 @@ function GeneralTab() {
   const [language, setLanguage] = useState("English (UK)");
   const [logo, setLogo] = useState<string | null>(null);
   const [country, setCountry] = useState("Nigeria");
-  const [timezone, setTimezone] = useState("Pacific Standard Time (PST) UTC-08:00");
+  const [timezone, setTimezone] = useState(
+    "Pacific Standard Time (PST) UTC-08:00",
+  );
   const [brandReports, setBrandReports] = useState(false);
   const [brandEmails, setBrandEmails] = useState(true);
   const [socials, setSocials] = useState(socialPrefixes.map((s) => s.value));
@@ -257,16 +268,15 @@ function GeneralTab() {
 
   return (
     <div>
-      <h2 className="text-base font-semibold text-gray-900">General settings</h2>
+      <h2 className="text-base font-semibold text-gray-900">
+        General settings
+      </h2>
       <p className="mt-0.5 text-sm text-gray-500">
         Update essential information related to Gclout
       </p>
 
       <div className="mt-4">
-        <FormRow
-          label="Appearance"
-          hint="Choose how Gclout looks to you."
-        >
+        <FormRow label="Appearance" hint="Choose how Gclout looks to you.">
           <div className={selectWrap}>
             {resolvedThemeIcon}
             <select
@@ -347,7 +357,10 @@ function GeneralTab() {
 
         <FormRow label="Country">
           <div className={selectWrap}>
-            <span className="absolute left-3 top-1/2 z-10 -translate-y-1/2 text-sm" aria-hidden>
+            <span
+              className="absolute left-3 top-1/2 z-10 -translate-y-1/2 text-sm"
+              aria-hidden
+            >
               🇳🇬
             </span>
             <select
@@ -444,7 +457,7 @@ function GeneralTab() {
                   value={socials[i]}
                   onChange={(e) =>
                     setSocials((prev) =>
-                      prev.map((v, j) => (j === i ? e.target.value : v))
+                      prev.map((v, j) => (j === i ? e.target.value : v)),
                     )
                   }
                   className="w-full px-3 py-2 text-sm text-gray-900 focus:outline-none"
@@ -476,12 +489,37 @@ interface Role {
 }
 
 const initialRoles: Role[] = [
-  { name: "General user", viewUsers: true, editUsers: false, moderateContent: true },
+  {
+    name: "General user",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: true,
+  },
   { name: "Page", viewUsers: true, editUsers: false, moderateContent: true },
-  { name: "Party Member", viewUsers: true, editUsers: false, moderateContent: true },
-  { name: "Elected Representative", viewUsers: true, editUsers: false, moderateContent: true },
-  { name: "Candidate", viewUsers: true, editUsers: false, moderateContent: false },
-  { name: "Election Observer", viewUsers: true, editUsers: false, moderateContent: false },
+  {
+    name: "Party Member",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: true,
+  },
+  {
+    name: "Elected Representative",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: true,
+  },
+  {
+    name: "Candidate",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: false,
+  },
+  {
+    name: "Election Observer",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: false,
+  },
 ];
 
 function CreateRoleModal({
@@ -499,7 +537,11 @@ function CreateRoleModal({
   const permissions = [
     { label: "View users", value: viewUsers, set: setViewUsers },
     { label: "Edit users", value: editUsers, set: setEditUsers },
-    { label: "Moderate content", value: moderateContent, set: setModerateContent },
+    {
+      label: "Moderate content",
+      value: moderateContent,
+      set: setModerateContent,
+    },
   ];
 
   return (
@@ -528,7 +570,10 @@ function CreateRoleModal({
         </div>
         <div className="mt-4 space-y-4">
           <div>
-            <label htmlFor="role-name" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="role-name"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Role name
             </label>
             <input
@@ -566,13 +611,18 @@ function CreateRoleModal({
             type="button"
             disabled={!name.trim()}
             onClick={() =>
-              onCreate({ name: name.trim(), viewUsers, editUsers, moderateContent })
+              onCreate({
+                name: name.trim(),
+                viewUsers,
+                editUsers,
+                moderateContent,
+              })
             }
             className={cn(
               "rounded-lg px-4 py-2 text-sm font-medium text-white",
               name.trim()
                 ? "bg-primary hover:bg-blue-700"
-                : "bg-blue-300 cursor-not-allowed"
+                : "bg-blue-300 cursor-not-allowed",
             )}
           >
             Create role
@@ -587,12 +637,17 @@ function RoleManagementTab() {
   const [roles, setRoles] = useState(initialRoles);
   const [creating, setCreating] = useState(false);
 
-  function setPermission(name: string, key: keyof Omit<Role, "name">, value: boolean) {
+  function setPermission(
+    name: string,
+    key: keyof Omit<Role, "name">,
+    value: boolean,
+  ) {
     setRoles((prev) =>
-      prev.map((r) => (r.name === name ? { ...r, [key]: value } : r))
+      prev.map((r) => (r.name === name ? { ...r, [key]: value } : r)),
     );
   }
 
+  const selection = useTableSelection(roles.map((r) => r.name));
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -616,21 +671,35 @@ function RoleManagementTab() {
         <table className="w-full min-w-[640px]">
           <thead className="border-b border-divider bg-gray-50/50">
             <tr>
-              {["Role Name", "View users", "Edit users", "Moderate content", ""].map(
-                (h, i) => (
-                  <th
-                    key={i}
-                    className="px-5 py-3 text-left text-xs font-medium text-gray-500"
-                  >
-                    {h}
-                  </th>
-                )
-              )}
+              <th scope="col" className="selection-cell w-10 px-4 py-3">
+                <SelectAll selection={selection} label="Select all records" />
+              </th>
+              {[
+                "Role Name",
+                "View users",
+                "Edit users",
+                "Moderate content",
+                "",
+              ].map((h, i) => (
+                <th
+                  key={i}
+                  className="px-5 py-3 text-left text-xs font-medium text-gray-500"
+                >
+                  {h}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody className="divide-y divide-divider">
             {roles.map((r) => (
               <tr key={r.name} className="hover:bg-gray-50/50">
+                <td className="selection-cell w-10 px-4 py-3">
+                  <RowSelection
+                    selection={selection}
+                    id={r.name}
+                    label={"Select " + r.name}
+                  />
+                </td>
                 <td className="px-5 py-4 text-sm font-medium text-gray-900">
                   {r.name}
                 </td>
@@ -647,61 +716,18 @@ function RoleManagementTab() {
                         className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
                       />
                     </td>
-                  )
+                  ),
                 )}
                 <td className="px-5 py-4 text-right">
-                  <button
-                    type="button"
-                    aria-label={`Options for ${r.name}`}
-                    className="text-gray-400 hover:text-gray-600"
-                  >
-                    <MoreVertical size={14} />
-                  </button>
+                  <RecordActions record={r} title={r.name} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <div className="flex items-center justify-between border-t border-divider px-5 py-3">
-          <button
-            type="button"
-            className="rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            ← Previous
-          </button>
-          <div className="flex items-center gap-1 text-sm">
-            {[1, 2, 3].map((n) => (
-              <button
-                key={n}
-                type="button"
-                className={cn(
-                  "h-8 w-8 rounded-md",
-                  n === 1
-                    ? "bg-gray-100 font-medium text-gray-900"
-                    : "text-gray-600 hover:bg-gray-50"
-                )}
-              >
-                {n}
-              </button>
-            ))}
-            <span className="px-1 text-gray-400">…</span>
-            {[8, 9, 10].map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="h-8 w-8 rounded-md text-gray-600 hover:bg-gray-50"
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="rounded-md border border-border px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
-          >
-            Next →
-          </button>
+        <div className="border-t border-divider px-5 py-3 text-xs text-gray-500">
+          {roles.length} roles · Edit permissions directly in the table
         </div>
       </div>
 
@@ -793,7 +819,10 @@ function MemberModal({
         </div>
         <div className="mt-4 space-y-4">
           <div>
-            <label htmlFor="member-name" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="member-name"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Name
             </label>
             <input
@@ -806,7 +835,10 @@ function MemberModal({
             />
           </div>
           <div>
-            <label htmlFor="member-email" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="member-email"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Email
             </label>
             <input
@@ -819,7 +851,10 @@ function MemberModal({
             />
           </div>
           <div>
-            <label htmlFor="member-role" className="mb-1.5 block text-sm text-gray-700">
+            <label
+              htmlFor="member-role"
+              className="mb-1.5 block text-sm text-gray-700"
+            >
               Role
             </label>
             <div className="relative">
@@ -863,7 +898,9 @@ function MemberModal({
             }
             className={cn(
               "rounded-lg px-4 py-2 text-sm font-medium text-white",
-              canSave ? "bg-primary hover:bg-blue-700" : "bg-blue-300 cursor-not-allowed"
+              canSave
+                ? "bg-primary hover:bg-blue-700"
+                : "bg-blue-300 cursor-not-allowed",
             )}
           >
             {member ? "Save changes" : "Add member"}
@@ -884,11 +921,14 @@ function TeamTab({
   const [editing, setEditing] = useState<TeamMember | null>(null);
   const [adding, setAdding] = useState(false);
 
+  const selection = useTableSelection(members.map((m) => m.id));
   return (
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Team members</h2>
+          <h2 className="text-base font-semibold text-gray-900">
+            Team members
+          </h2>
           <p className="mt-0.5 text-sm text-gray-500">
             Manage your team members and their account permissions here.
           </p>
@@ -906,11 +946,10 @@ function TeamTab({
         <table className="w-full min-w-[640px]">
           <thead className="border-b border-divider bg-gray-50/50">
             <tr>
-              <th className="w-10 px-4 py-3">
-                <input
-                  type="checkbox"
-                  aria-label="Select all team members"
-                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
+              <th className="selection-cell w-10 px-4 py-3">
+                <SelectAll
+                  label="Select all team members"
+                  selection={selection}
                 />
               </th>
               {["Name", "Status", "Role", "Added on", "Last active", ""].map(
@@ -921,18 +960,20 @@ function TeamTab({
                   >
                     {h}
                   </th>
-                )
+                ),
               )}
             </tr>
           </thead>
           <tbody className="divide-y divide-divider">
             {members.map((m, i) => (
               <tr key={m.id} className="hover:bg-gray-50/50">
-                <td className="px-4 py-4">
+                <td className="selection-cell px-4 py-4">
                   <input
                     type="checkbox"
                     aria-label={`Select ${m.name}`}
-                    className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
+                    checked={selection.selected.has(m.id)}
+                    onChange={(e) => selection.toggle(m.id, e.target.checked)}
+                    className="table-select-checkbox h-4 w-4 rounded border-control text-primary focus:ring-primary"
                   />
                 </td>
                 <td className="px-4 py-4">
@@ -940,7 +981,7 @@ function TeamTab({
                     <span
                       className={cn(
                         "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-                        memberColors[i % memberColors.length]
+                        memberColors[i % memberColors.length],
                       )}
                     >
                       {memberInitials(m.name)}
@@ -961,7 +1002,7 @@ function TeamTab({
                       "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
                       m.status === "Active"
                         ? "bg-green-50 text-green-600 border border-green-200"
-                        : "bg-gray-100 text-gray-600 border border-border"
+                        : "bg-gray-100 text-gray-600 border border-border",
                     )}
                   >
                     {m.status}
@@ -1011,7 +1052,7 @@ function TeamTab({
             setMembers((prev) =>
               editing
                 ? prev.map((m) => (m.id === member.id ? member : m))
-                : [...prev, member]
+                : [...prev, member],
             );
             setAdding(false);
             setEditing(null);
@@ -1038,12 +1079,60 @@ interface BillingRow {
 }
 
 const billingRows: BillingRow[] = [
-  { id: "BLO-9201", payer: "James Akintaro", type: "Candidate Application", amount: "₦10,000", review: "Rejected", payment: "Refunded", date: "Dec 1, 2025" },
-  { id: "GCL-TXN-2961", payer: "Progress Coalition", type: "Advertisement", amount: "₦30,000", review: "Pending", payment: "Paid", date: "Nov 1, 2025" },
-  { id: "GCL-TXN-2831", payer: "Alex Okafor", type: "Advertisement", amount: "₦25,000", review: "Pending", payment: "Paid", date: "Oct 1, 2025" },
-  { id: "GCL-TXN-2709", payer: "Better Nigeria Party", type: "Advertisement", amount: "₦50,000", review: "Approved", payment: "Dispute", date: "Sep 1, 2025" },
-  { id: "GCL-TXN-2610", payer: "United Future Alliance", type: "Candidate Application", amount: "₦10,000", review: "Approved", payment: "Paid", date: "Aug 1, 2025" },
-  { id: "GCL-TXN-2512", payer: "Adebanke Group", type: "Candidate Application", amount: "₦10,000", review: "Approved", payment: "Paid", date: "Jul 1, 2025" },
+  {
+    id: "BLO-9201",
+    payer: "James Akintaro",
+    type: "Candidate Application",
+    amount: "₦10,000",
+    review: "Rejected",
+    payment: "Refunded",
+    date: "Dec 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2961",
+    payer: "Progress Coalition",
+    type: "Advertisement",
+    amount: "₦30,000",
+    review: "Pending",
+    payment: "Paid",
+    date: "Nov 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2831",
+    payer: "Alex Okafor",
+    type: "Advertisement",
+    amount: "₦25,000",
+    review: "Pending",
+    payment: "Paid",
+    date: "Oct 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2709",
+    payer: "Better Nigeria Party",
+    type: "Advertisement",
+    amount: "₦50,000",
+    review: "Approved",
+    payment: "Dispute",
+    date: "Sep 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2610",
+    payer: "United Future Alliance",
+    type: "Candidate Application",
+    amount: "₦10,000",
+    review: "Approved",
+    payment: "Paid",
+    date: "Aug 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2512",
+    payer: "Adebanke Group",
+    type: "Candidate Application",
+    amount: "₦10,000",
+    review: "Approved",
+    payment: "Paid",
+    date: "Jul 1, 2025",
+  },
 ];
 
 const reviewPillStyles: Record<BillingReview, string> = {
@@ -1067,7 +1156,7 @@ function PaymentPill({ status }: { status: BillingPayment }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium",
-        styles[status]
+        styles[status],
       )}
     >
       {icons[status]}
@@ -1078,16 +1167,24 @@ function PaymentPill({ status }: { status: BillingPayment }) {
 
 function BillingsSettingsTab() {
   const [query, setQuery] = useState("");
+  const [reviewFilter, setReviewFilter] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("");
 
   const q = query.trim().toLowerCase();
-  const rows = q
+  const searched = q
     ? billingRows.filter((r) =>
         [r.id, r.payer, r.type, r.amount, r.review, r.payment, r.date].some(
-          (f) => f.toLowerCase().includes(q)
-        )
+          (f) => f.toLowerCase().includes(q),
+        ),
       )
     : billingRows;
+  const rows = searched.filter(
+    (r) =>
+      (!reviewFilter || r.review === reviewFilter) &&
+      (!paymentFilter || r.payment === paymentFilter),
+  );
 
+  const selection = useTableSelection(rows.map((r) => r.id));
   return (
     <div className="bg-surface">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1113,96 +1210,116 @@ function BillingsSettingsTab() {
               className="w-56 rounded-full border border-border bg-surface py-2 pl-9 pr-4 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
-          <button
-            type="button"
+          <FilterDropdown
+            fields={[
+              {
+                label: "Review status",
+                value: reviewFilter,
+                options: ["Approved", "Pending", "Rejected"],
+                onChange: setReviewFilter,
+              },
+              {
+                label: "Payment status",
+                value: paymentFilter,
+                options: Array.from(new Set(billingRows.map((r) => r.payment))),
+                onChange: setPaymentFilter,
+              },
+            ]}
+          />
+          <ExportButton
+            rows={rows.filter(
+              (r) =>
+                !rows.some((row) => selection.selected.has(row.id)) ||
+                selection.selected.has(r.id),
+            )}
+            filename={"billing-records"}
             className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
           >
-            Filter <ListFilter size={14} className="text-gray-500" />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
-          >
-            <Upload size={14} className="text-gray-500" /> Export all
-          </button>
+            <Upload size={14} className="text-gray-500" />
+            Export all
+          </ExportButton>
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-border"><table className="w-full min-w-[880px]">
-        <thead className="border-y border-divider bg-gray-50/50">
-          <tr>
-            <th className="w-10 px-4 py-3">
-              <input
-                type="checkbox"
-                aria-label="Select all billing rows"
-                className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
-              />
-            </th>
-            {["ID", "Payer Name", "Type", "Amount", "Review Status", "Status", "Date", ""].map(
-              (h, i) => (
+      <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+        <table className="w-full min-w-[880px]">
+          <thead className="border-y border-divider bg-gray-50/50">
+            <tr>
+              <th className="selection-cell w-10 px-4 py-3">
+                <SelectAll
+                  label="Select all billing rows"
+                  selection={selection}
+                />
+              </th>
+              {[
+                "ID",
+                "Payer Name",
+                "Type",
+                "Amount",
+                "Review Status",
+                "Status",
+                "Date",
+                "",
+              ].map((h, i) => (
                 <th
                   key={i}
                   className="px-4 py-3 text-left text-xs font-medium text-gray-500"
                 >
                   {h}
                 </th>
-              )
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-divider">
+            {rows.map((r) => (
+              <tr key={r.id} className="hover:bg-gray-50/50">
+                <td className="selection-cell px-4 py-4">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${r.id}`}
+                    checked={selection.selected.has(r.id)}
+                    onChange={(e) => selection.toggle(r.id, e.target.checked)}
+                    className="table-select-checkbox h-4 w-4 rounded border-control text-primary focus:ring-primary"
+                  />
+                </td>
+                <td className="px-4 py-4 text-sm font-medium text-gray-900">
+                  {r.id}
+                </td>
+                <td className="px-4 py-4 text-sm text-gray-600">{r.payer}</td>
+                <td className="px-4 py-4 text-sm text-gray-600">{r.type}</td>
+                <td className="px-4 py-4 text-sm text-gray-600">{r.amount}</td>
+                <td className="px-4 py-4">
+                  <span
+                    className={cn(
+                      "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
+                      reviewPillStyles[r.review],
+                    )}
+                  >
+                    {r.review}
+                  </span>
+                </td>
+                <td className="px-4 py-4">
+                  <PaymentPill status={r.payment} />
+                </td>
+                <td className="px-4 py-4 text-sm text-gray-600">{r.date}</td>
+                <td className="px-4 py-4">
+                  <RecordActions record={r} title={r.id} />
+                </td>
+              </tr>
+            ))}
+            {rows.length === 0 && (
+              <tr>
+                <td
+                  colSpan={9}
+                  className="px-4 py-10 text-center text-sm text-gray-500"
+                >
+                  No billing records match &ldquo;{query}&rdquo;
+                </td>
+              </tr>
             )}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-divider">
-          {rows.map((r) => (
-            <tr key={r.id} className="hover:bg-gray-50/50">
-              <td className="px-4 py-4">
-                <input
-                  type="checkbox"
-                  aria-label={`Select ${r.id}`}
-                  className="h-4 w-4 rounded border-control text-primary focus:ring-primary"
-                />
-              </td>
-              <td className="px-4 py-4 text-sm font-medium text-gray-900">
-                {r.id}
-              </td>
-              <td className="px-4 py-4 text-sm text-gray-600">{r.payer}</td>
-              <td className="px-4 py-4 text-sm text-gray-600">{r.type}</td>
-              <td className="px-4 py-4 text-sm text-gray-600">{r.amount}</td>
-              <td className="px-4 py-4">
-                <span
-                  className={cn(
-                    "inline-block rounded-full px-2.5 py-0.5 text-xs font-medium",
-                    reviewPillStyles[r.review]
-                  )}
-                >
-                  {r.review}
-                </span>
-              </td>
-              <td className="px-4 py-4">
-                <PaymentPill status={r.payment} />
-              </td>
-              <td className="px-4 py-4 text-sm text-gray-600">{r.date}</td>
-              <td className="px-4 py-4">
-                <button
-                  type="button"
-                  aria-label={`Actions for ${r.id}`}
-                  className="text-gray-400 hover:text-gray-600"
-                >
-                  <MoreVertical size={14} />
-                </button>
-              </td>
-            </tr>
-          ))}
-          {rows.length === 0 && (
-            <tr>
-              <td
-                colSpan={9}
-                className="px-4 py-10 text-center text-sm text-gray-500"
-              >
-                No billing records match &ldquo;{query}&rdquo;
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table></div>
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -1228,13 +1345,13 @@ function Toggle({
       onClick={() => onChange(!checked)}
       className={cn(
         "relative h-6 w-11 shrink-0 rounded-full transition-colors",
-        checked ? "bg-primary" : "bg-gray-200"
+        checked ? "bg-primary" : "bg-gray-200",
       )}
     >
       <span
         className={cn(
           "absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform duration-150 ease-out",
-          checked ? "translate-x-5" : "translate-x-0"
+          checked ? "translate-x-5" : "translate-x-0",
         )}
       />
     </button>
@@ -1269,7 +1386,9 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setShow((v) => !v)}
-          aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          aria-label={
+            show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`
+          }
           className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
         >
           {show ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -1280,8 +1399,18 @@ function PasswordField({
 }
 
 const loginSessions = [
-  { id: "s1", device: "2018 Macbook Pro 15-inch", meta: "Lagos, Nigeria • 22 Jan at 10:40am", activeNow: true },
-  { id: "s2", device: "2018 Macbook Pro 15-inch", meta: "Lagos, Nigeria • 22 Jan at 10:40am", activeNow: false },
+  {
+    id: "s1",
+    device: "2018 Macbook Pro 15-inch",
+    meta: "Lagos, Nigeria • 22 Jan at 10:40am",
+    activeNow: true,
+  },
+  {
+    id: "s2",
+    device: "2018 Macbook Pro 15-inch",
+    meta: "Lagos, Nigeria • 22 Jan at 10:40am",
+    activeNow: false,
+  },
 ];
 
 function SecurityTab() {
@@ -1314,7 +1443,9 @@ function SecurityTab() {
           </div>
         </div>
         <div className="grid grid-cols-1 gap-3 border-b md:grid-cols-[240px_1fr] md:gap-8 border-divider py-5">
-          <span className="text-sm font-medium text-gray-700">New password</span>
+          <span className="text-sm font-medium text-gray-700">
+            New password
+          </span>
           <div className="max-w-sm">
             <PasswordField
               id="new-password"
@@ -1343,7 +1474,10 @@ function SecurityTab() {
 
         <div className="flex items-center justify-end gap-3 py-5">
           {saved && (
-            <span role="status" className="flex items-center gap-1 text-sm text-green-600">
+            <span
+              role="status"
+              className="flex items-center gap-1 text-sm text-green-600"
+            >
               <Check size={14} /> Password updated
             </span>
           )}
@@ -1360,7 +1494,9 @@ function SecurityTab() {
             }}
             className={cn(
               "rounded-lg px-4 py-2 text-sm font-medium text-white",
-              canSave ? "bg-primary hover:bg-blue-700" : "bg-blue-300 cursor-not-allowed"
+              canSave
+                ? "bg-primary hover:bg-blue-700"
+                : "bg-blue-300 cursor-not-allowed",
             )}
           >
             Save changes
@@ -1407,11 +1543,36 @@ function SecurityTab() {
 }
 
 const notificationDefaults = [
-  { id: "email", label: "Email notifications", description: "Receive account activity summaries by email.", on: true },
-  { id: "push", label: "Push notifications", description: "Get real-time alerts in your browser.", on: true },
-  { id: "weekly", label: "Weekly report digest", description: "A summary of platform analytics every Monday.", on: true },
-  { id: "security", label: "Security alerts", description: "Sign-in attempts and account changes. Recommended.", on: true },
-  { id: "product", label: "Product updates", description: "News about new admin features and improvements.", on: false },
+  {
+    id: "email",
+    label: "Email notifications",
+    description: "Receive account activity summaries by email.",
+    on: true,
+  },
+  {
+    id: "push",
+    label: "Push notifications",
+    description: "Get real-time alerts in your browser.",
+    on: true,
+  },
+  {
+    id: "weekly",
+    label: "Weekly report digest",
+    description: "A summary of platform analytics every Monday.",
+    on: true,
+  },
+  {
+    id: "security",
+    label: "Security alerts",
+    description: "Sign-in attempts and account changes. Recommended.",
+    on: true,
+  },
+  {
+    id: "product",
+    label: "Product updates",
+    description: "News about new admin features and improvements.",
+    on: false,
+  },
 ];
 
 function NotificationsTab() {
@@ -1427,15 +1588,22 @@ function NotificationsTab() {
       </p>
       <div className="mt-2 divide-y divide-divider">
         {prefs.map((p) => (
-          <div key={p.id} className="flex items-center justify-between gap-6 py-4">
+          <div
+            key={p.id}
+            className="flex items-center justify-between gap-6 py-4"
+          >
             <div>
               <div className="text-sm font-medium text-gray-900">{p.label}</div>
-              <div className="mt-0.5 text-sm text-gray-500">{p.description}</div>
+              <div className="mt-0.5 text-sm text-gray-500">
+                {p.description}
+              </div>
             </div>
             <Toggle
               checked={p.on}
               onChange={(v) =>
-                setPrefs((prev) => prev.map((x) => (x.id === p.id ? { ...x, on: v } : x)))
+                setPrefs((prev) =>
+                  prev.map((x) => (x.id === p.id ? { ...x, on: v } : x)),
+                )
               }
               label={p.label}
             />
@@ -1449,20 +1617,64 @@ function NotificationsTab() {
 /* ---------------------------------- Page ----------------------------------- */
 
 const initialTeam: TeamMember[] = [
-  { id: "tm-1", name: "Olivia Rhye", email: "olivia@example.com", status: "Active", role: "Sub admin", addedOn: "Dec 1, 2024", lastActive: "Dec 1, 2024" },
-  { id: "tm-2", name: "Phoenix Baker", email: "phoenix@example.com", status: "Active", role: "Super admin", addedOn: "Nov 1, 2025", lastActive: "Nov 1, 2025" },
-  { id: "tm-3", name: "Lana Steiner", email: "lana@example.com", status: "Active", role: "Sub admin", addedOn: "Oct 1, 2025", lastActive: "Oct 1, 2025" },
-  { id: "tm-4", name: "Demi Wilkinson", email: "demi@example.com", status: "Offline", role: "Sub admin", addedOn: "Jul 1, 2025", lastActive: "Jul 1, 2025" },
-  { id: "tm-5", name: "Candice Wu", email: "candice@example.com", status: "Offline", role: "Sub admin", addedOn: "Jun 1, 2025", lastActive: "Jun 1, 2025" },
+  {
+    id: "tm-1",
+    name: "Olivia Rhye",
+    email: "olivia@example.com",
+    status: "Active",
+    role: "Sub admin",
+    addedOn: "Dec 1, 2024",
+    lastActive: "Dec 1, 2024",
+  },
+  {
+    id: "tm-2",
+    name: "Phoenix Baker",
+    email: "phoenix@example.com",
+    status: "Active",
+    role: "Super admin",
+    addedOn: "Nov 1, 2025",
+    lastActive: "Nov 1, 2025",
+  },
+  {
+    id: "tm-3",
+    name: "Lana Steiner",
+    email: "lana@example.com",
+    status: "Active",
+    role: "Sub admin",
+    addedOn: "Oct 1, 2025",
+    lastActive: "Oct 1, 2025",
+  },
+  {
+    id: "tm-4",
+    name: "Demi Wilkinson",
+    email: "demi@example.com",
+    status: "Offline",
+    role: "Sub admin",
+    addedOn: "Jul 1, 2025",
+    lastActive: "Jul 1, 2025",
+  },
+  {
+    id: "tm-5",
+    name: "Candice Wu",
+    email: "candice@example.com",
+    status: "Offline",
+    role: "Sub admin",
+    addedOn: "Jun 1, 2025",
+    lastActive: "Jun 1, 2025",
+  },
 ];
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<(typeof tabs)[number]>("Profile");
   const [team, setTeam] = useState(initialTeam);
-  const [visited, setVisited] = useState<Set<(typeof tabs)[number]>>(() => new Set(["Profile"]));
+  const [visited, setVisited] = useState<Set<(typeof tabs)[number]>>(
+    () => new Set(["Profile"]),
+  );
   function selectTab(next: (typeof tabs)[number]) {
     setTab(next);
-    setVisited((previous) => previous.has(next) ? previous : new Set([...previous, next]));
+    setVisited((previous) =>
+      previous.has(next) ? previous : new Set([...previous, next]),
+    );
   }
   const panels = {
     Profile: <ProfileTab />,
@@ -1478,7 +1690,9 @@ export default function SettingsPage() {
     <main className="settings-page mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-gray-900">Settings</h1>
-        <p className="mt-1 text-sm text-gray-500">Manage your account, workspace and preferences.</p>
+        <p className="mt-1 text-sm text-gray-500">
+          Manage your account, workspace and preferences.
+        </p>
       </div>
       {/* Identity */}
       <div className="flex items-center gap-4 rounded-xl border border-border bg-surface p-5 shadow-xs">
@@ -1500,59 +1714,73 @@ export default function SettingsPage() {
 
       {/* Tabs and panels share one continuous settings surface. */}
       <div className="mt-6 rounded-xl border border-border bg-surface shadow-xs">
-      <div role="tablist" aria-label="Settings sections" className="settings-tabs flex gap-1 overflow-x-auto rounded-t-xl border-b border-border bg-gray-50/50 p-2 sm:px-4">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            id={`settings-tab-${tabs.indexOf(t)}`}
-            aria-controls={`settings-panel-${tabs.indexOf(t)}`}
-            aria-selected={tab === t}
-            tabIndex={tab === t ? 0 : -1}
-            onClick={() => selectTab(t)}
-            onKeyDown={(event) => {
-              const index = tabs.indexOf(t);
-              const target = event.key === "ArrowRight" ? (index + 1) % tabs.length
-                : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length
-                : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : -1;
-              if (target < 0) return;
-              event.preventDefault();
-              selectTab(tabs[target]);
-              document.getElementById(`settings-tab-${target}`)?.focus();
-            }}
-            className={cn(
-              "flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm transition-colors duration-100",
-              tab === t
-                ? "bg-blue-50 font-semibold text-primary"
-                : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-            )}
-          >
-            {t}
-            {t === "Team" && (
-              <span className="rounded-full bg-gray-100 px-1.5 text-xs text-gray-600">
-                {team.length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+        <div
+          role="tablist"
+          aria-label="Settings sections"
+          className="settings-tabs flex gap-1 overflow-x-auto rounded-t-xl border-b border-border bg-gray-50/50 p-2 sm:px-4"
+        >
+          {tabs.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              id={`settings-tab-${tabs.indexOf(t)}`}
+              aria-controls={`settings-panel-${tabs.indexOf(t)}`}
+              aria-selected={tab === t}
+              tabIndex={tab === t ? 0 : -1}
+              onClick={() => selectTab(t)}
+              onKeyDown={(event) => {
+                const index = tabs.indexOf(t);
+                const target =
+                  event.key === "ArrowRight"
+                    ? (index + 1) % tabs.length
+                    : event.key === "ArrowLeft"
+                      ? (index + tabs.length - 1) % tabs.length
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? tabs.length - 1
+                          : -1;
+                if (target < 0) return;
+                event.preventDefault();
+                selectTab(tabs[target]);
+                document.getElementById(`settings-tab-${target}`)?.focus();
+              }}
+              className={cn(
+                "flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm transition-colors duration-100",
+                tab === t
+                  ? "bg-blue-50 font-semibold text-primary"
+                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-900",
+              )}
+            >
+              {t}
+              {t === "Team" && (
+                <span className="rounded-full bg-gray-100 px-1.5 text-xs text-gray-600">
+                  {team.length}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
 
-      <div>
-        {tabs.map((name, index) => visited.has(name) && (
-          <section
-            key={name}
-            id={`settings-panel-${index}`}
-            role="tabpanel"
-            aria-labelledby={`settings-tab-${index}`}
-            hidden={tab !== name}
-            tabIndex={0}
-            className="settings-panel rounded-b-xl p-4 sm:p-6"
-          >
-            {panels[name]}
-          </section>
-        ))}
-      </div>
+        <div>
+          {tabs.map(
+            (name, index) =>
+              visited.has(name) && (
+                <section
+                  key={name}
+                  id={`settings-panel-${index}`}
+                  role="tabpanel"
+                  aria-labelledby={`settings-tab-${index}`}
+                  hidden={tab !== name}
+                  tabIndex={0}
+                  className="settings-panel rounded-b-xl p-4 sm:p-6"
+                >
+                  {panels[name]}
+                </section>
+              ),
+          )}
+        </div>
       </div>
     </main>
   );

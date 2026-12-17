@@ -1,21 +1,25 @@
 "use client";
+import {
+  DetailButton,
+  RecordActions,
+  ReminderButton,
+} from "@/components/ui/Interactions";
 
-import { useState } from "react";
-import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
-import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
-import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
-import { SignatureIcon as FileSignature } from "@phosphor-icons/react/dist/ssr/Signature";
-import { FlagIcon as Flag } from "@phosphor-icons/react/dist/ssr/Flag";
-import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/dist/ssr/SquaresFour";
-import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/ssr/ListBullets";
-import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
-import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
-import { DotsThreeIcon as MoreHorizontal } from "@phosphor-icons/react/dist/ssr/DotsThree";
-import { ScalesIcon as Scale } from "@phosphor-icons/react/dist/ssr/Scales";
-import { ShareNetworkIcon as Share } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
-import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
 import { userPosts, type PostModeration, type UserPost } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
+import { FlagIcon as Flag } from "@phosphor-icons/react/dist/ssr/Flag";
+import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/ssr/ListBullets";
+import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
+import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
+import { ScalesIcon as Scale } from "@phosphor-icons/react/dist/ssr/Scales";
+import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
+import { ShareNetworkIcon as Share } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
+import { SignatureIcon as FileSignature } from "@phosphor-icons/react/dist/ssr/Signature";
+import { SquaresFourIcon as LayoutGrid } from "@phosphor-icons/react/dist/ssr/SquaresFour";
+import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
+import { useState } from "react";
 
 const moderationStyles: Record<Exclude<PostModeration, null>, string> = {
   Flagged: "bg-amber-50 text-amber-600 border border-amber-200",
@@ -23,7 +27,10 @@ const moderationStyles: Record<Exclude<PostModeration, null>, string> = {
   Appealed: "bg-blue-50 text-primary border border-blue-200",
 };
 
-const moderationIcons: Record<Exclude<PostModeration, null>, React.ReactNode> = {
+const moderationIcons: Record<
+  Exclude<PostModeration, null>,
+  React.ReactNode
+> = {
   Flagged: <Flag size={11} />,
   "Taken down": <Ban size={11} />,
   Appealed: <Scale size={11} />,
@@ -70,19 +77,17 @@ function PostEmbed({
         <img
           src="/images/event-audience.png"
           alt=""
-          className={cn("mx-3 w-[calc(100%-1.5rem)] rounded-lg object-cover", imgH)}
+          className={cn(
+            "mx-3 w-[calc(100%-1.5rem)] rounded-lg object-cover",
+            imgH,
+          )}
         />
         <div className="flex flex-wrap items-end justify-between gap-2 px-4 py-3">
           <div>
             <div className="text-xs text-blue-100">Coming Up</div>
             <div className="text-sm font-medium">{embed.when}</div>
           </div>
-          <button
-            type="button"
-            className="rounded-lg bg-surface px-3 py-1.5 text-sm font-medium text-primary hover:bg-blue-50"
-          >
-            Remind me
-          </button>
+          <ReminderButton />
         </div>
       </div>
     );
@@ -90,14 +95,22 @@ function PostEmbed({
 
   if (embed.kind === "gallery") {
     return (
-      <div className={cn("mt-3 grid gap-2", compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4")}>
+      <div
+        className={cn(
+          "mt-3 grid gap-2",
+          compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4",
+        )}
+      >
         {Array.from({ length: embed.imageCount }).map((_, i) => (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             key={i}
             src={`/images/post-${(i % 4) + 1}.png`}
             alt=""
-            className={cn("w-full rounded-lg object-cover", compact ? "h-24" : "h-44")}
+            className={cn(
+              "w-full rounded-lg object-cover",
+              compact ? "h-24" : "h-44",
+            )}
           />
         ))}
       </div>
@@ -113,22 +126,40 @@ function PostEmbed({
         alt=""
         className={cn("mt-3 w-full rounded-lg object-cover", imgH)}
       />
-      <p className={cn("mt-3 text-xs text-gray-600", compact && "line-clamp-3")}>
+      <p
+        className={cn("mt-3 text-xs text-gray-600", compact && "line-clamp-3")}
+      >
         {embed.description}{" "}
-        <button type="button" className="text-primary hover:underline">
+        <DetailButton
+          title="Content details"
+          className="text-primary hover:underline"
+          content={
+            <p className="whitespace-pre-wrap text-sm text-gray-700">
+              {embed.description}
+            </p>
+          }
+        >
           Read more
-        </button>
+        </DetailButton>
       </p>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          className="rounded-lg bg-blue-50 px-4 py-1.5 text-sm font-medium text-primary hover:bg-blue-100"
+        <DetailButton
+          title="Petition signing"
+          content={
+            <p className="text-sm text-gray-600">
+              This admin workspace is for moderation. Open the published
+              petition in the citizen app to add your signature.
+            </p>
+          }
+          className="rounded-lg bg-blue-50 px-4 py-1.5 text-sm font-medium text-primary"
         >
           Sign
-        </button>
+        </DetailButton>
         <span className="flex items-center gap-1.5 text-sm text-gray-600">
           <FileSignature size={15} />
-          <span className="font-semibold text-gray-900">{embed.signatures}</span>{" "}
+          <span className="font-semibold text-gray-900">
+            {embed.signatures}
+          </span>{" "}
           signatures
         </span>
       </div>
@@ -158,7 +189,7 @@ function PostCard({
         "flex min-w-0 flex-col",
         grid
           ? "h-full rounded-xl border border-border p-4"
-          : "border-b border-divider py-5 last:border-b-0"
+          : "border-b border-divider py-5 last:border-b-0",
       )}
     >
       <div className="flex items-start justify-between gap-3">
@@ -180,12 +211,16 @@ function PostCard({
               <span className="truncate text-sm font-semibold text-gray-900">
                 {author.name}
               </span>
-              <BadgeCheck size={15} weight="fill" className="shrink-0 text-primary" />
+              <BadgeCheck
+                size={15}
+                weight="fill"
+                className="shrink-0 text-primary"
+              />
               {post.moderation && (
                 <span
                   className={cn(
                     "flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-                    moderationStyles[post.moderation]
+                    moderationStyles[post.moderation],
                   )}
                 >
                   {moderationIcons[post.moderation]}
@@ -200,22 +235,24 @@ function PostCard({
         </div>
         <div className="flex shrink-0 items-center gap-3 text-gray-400">
           <span className="text-xs">{post.postedAgo}</span>
-          <button
-            type="button"
-            aria-label={`Actions for post ${post.id}`}
-            className="hover:text-gray-600"
-          >
-            <MoreHorizontal size={16} />
-          </button>
+          <RecordActions record={post} title="Post details" />
         </div>
       </div>
 
       <p className="mt-3 break-words text-sm text-gray-700">
         {post.text}{" "}
         {!post.embed && post.moderation === "Flagged" && (
-          <button type="button" className="text-primary hover:underline">
+          <DetailButton
+            title="Content details"
+            className="text-primary hover:underline"
+            content={
+              <p className="whitespace-pre-wrap text-sm text-gray-700">
+                {post.text}
+              </p>
+            }
+          >
             Read more
-          </button>
+          </DetailButton>
         )}
       </p>
 
@@ -268,7 +305,7 @@ export function UserContentTab({
                   "rounded-md p-1.5 transition-colors",
                   view === mode
                     ? "bg-blue-50 text-primary"
-                    : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+                    : "text-gray-400 hover:bg-gray-50 hover:text-gray-600",
                 )}
               >
                 <Icon size={16} />
@@ -295,7 +332,9 @@ export function UserContentTab({
                     }}
                     className={cn(
                       "block w-full px-4 py-2 text-left text-sm hover:bg-gray-50",
-                      f === filter ? "font-medium text-primary" : "text-gray-700"
+                      f === filter
+                        ? "font-medium text-primary"
+                        : "text-gray-700",
                     )}
                   >
                     {f}
@@ -311,7 +350,7 @@ export function UserContentTab({
         className={cn(
           view === "grid"
             ? "mt-4 grid grid-cols-1 items-stretch gap-4 @2xl:grid-cols-2"
-            : "mt-2"
+            : "mt-2",
         )}
       >
         {posts.map((post) => (
