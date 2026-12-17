@@ -1,382 +1,458 @@
 "use client";
+import { useState, type ReactNode } from "react";
 import { ChoiceDropdown, ExportButton } from "@/components/ui/Interactions";
-
-import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
 import {
-  adsRankingLines,
-  advertisementStats,
-  contentTypeDistribution,
-  electedRepsStats,
-  monthlyReportedPosts,
-  postsBreakdownStats,
-  reportOverviewStats,
-  type ReportStat,
-} from "@/lib/mock-data";
-import { cn } from "@/lib/utils";
-import { TrendDownIcon as TrendingDown } from "@phosphor-icons/react/dist/ssr/TrendDown";
-import { TrendUpIcon as TrendingUp } from "@phosphor-icons/react/dist/ssr/TrendUp";
-import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { useState } from "react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+  change,
+  countries,
+  dateText,
+  day,
+  firstDay,
+  number,
+  queueNames,
+  reportFor,
+  snapshot,
+  type Metric,
+} from "@/lib/report-data";
 
-const ranges = [
-  "All time",
-  "12 months",
-  "30 days",
-  "7 days",
-  "24 hours",
-] as const;
-
-const axisStyle = { fontSize: 11, fill: "#9ca3af" };
-
-function fmt(d: Date) {
-  return d.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function StatCard({ stat }: { stat: ReportStat }) {
-  return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="text-sm text-gray-500">{stat.label}</div>
-      <div className="mt-2 text-2xl font-semibold text-gray-900">
-        {stat.value}
-      </div>
-      <div
-        className={cn(
-          "mt-2 flex items-center gap-1 text-xs font-medium",
-          stat.up ? "text-green-600" : "text-red-500",
-        )}
-      >
-        {stat.up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-        {stat.change}
-      </div>
-    </div>
-  );
-}
-
-function Section({
+const ranges = {
+  "24 hours": 1,
+  "7 days": 7,
+  "30 days": 30,
+  "12 months": 365,
+  "All time": 730,
+};
+const iso = (date: number) => new Date(date).toISOString().slice(0, 10);
+const deltaText = (delta: number | null) =>
+  delta === null ? "—" : (delta > 0 ? "+" : "") + number(delta) + "%";
+const groups: Record<string, Metric[]> = {
+  "Platform activity": [
+    "Registered users at period end",
+    "New registrations",
+    "Posts published",
+    "Verification requests",
+  ],
+  "Moderation health": [
+    "Reports received",
+    "Reports resolved",
+    "Avg. resolution (hours)",
+    "Open at period end",
+  ],
+  Advertising: [
+    "Ads submitted",
+    "Campaigns running",
+    "Spend (USD)",
+    "Impressions",
+    "Clicks",
+    "CTR (%)",
+  ],
+  "Government engagement": [
+    "Verified reps onboarded",
+    "Unanswered questions",
+    "Response rate (%)",
+    "Avg. response (hours)",
+  ],
+};
+const lowerIsBetter: Metric[] = [
+  "Open at period end",
+  "Avg. resolution (hours)",
+  "Unanswered questions",
+  "Avg. response (hours)",
+];
+const neutral: Metric[] = ["Reports received", "Spend (USD)", "Impressions"];
+function Panel({
   title,
+  description,
   children,
 }: {
   title: string;
-  children: React.ReactNode;
+  description?: string;
+  children: ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-border bg-surface p-4">
-      <h2 className="border-b border-divider pb-3 text-sm font-semibold text-gray-900">
-        {title}
-      </h2>
-      <div className="mt-4 space-y-4">{children}</div>
+    <section className="min-w-0 rounded-xl border border-border bg-surface p-5">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {description && (
+        <p className="mt-1 text-sm text-gray-500">{description}</p>
+      )}
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
-
-function ReportedPostsBars() {
+function Bars({ items }: { items: readonly (readonly [string, number])[] }) {
+  const max = Math.max(1, ...items.map(([, n]) => n));
   return (
-    <div>
-      <h3 className="text-sm font-semibold text-gray-900">
-        Posts with most reports
-      </h3>
-      <div className="mt-3 h-64">
-        <ResponsiveContainer
-          width="100%"
-          height="100%"
-          initialDimension={{ width: 500, height: 256 }}
-        >
-          <BarChart
-            data={monthlyReportedPosts}
-            margin={{ top: 4, right: 8, left: 0, bottom: 8 }}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="#f3f4f6"
+    <dl className="space-y-3">
+      {items.map(([name, n]) => (
+        <div key={name}>
+          <div className="mb-1 flex justify-between text-sm">
+            <dt>{name}</dt>
+            <dd>{number(n)}</dd>
+          </div>
+          <div className="h-2 rounded bg-gray-100">
+            <div
+              className="h-full rounded bg-primary"
+              style={{ width: (n / max) * 100 + "%" }}
             />
-            <XAxis
-              dataKey="month"
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              label={{
-                value: "Month",
-                position: "insideBottom",
-                offset: -4,
-                fontSize: 11,
-                fill: "#9ca3af",
-              }}
-              height={40}
-            />
-            <YAxis
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              width={44}
-              label={{
-                value: "Active users",
-                angle: -90,
-                position: "insideLeft",
-                fontSize: 11,
-                fill: "#9ca3af",
-              }}
-            />
-            <Tooltip />
-            <Bar dataKey="texts" stackId="a" fill="#1d4ed8" />
-            <Bar dataKey="media" stackId="a" fill="#3b82f6" />
-            <Bar
-              dataKey="polls"
-              stackId="a"
-              fill="#93c5fd"
-              radius={[3, 3, 0, 0]}
-            />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
-  );
-}
-
-function ContentTypeDonut() {
-  return (
-    <div>
-      <h3 className="text-sm font-semibold text-gray-900">
-        Most Active Content Type
-      </h3>
-      <div className="mt-3 flex h-64 items-center gap-6">
-        <div className="h-full min-w-0 flex-1">
-          <ResponsiveContainer
-            width="100%"
-            height="100%"
-            initialDimension={{ width: 300, height: 256 }}
-          >
-            <PieChart>
-              <Pie
-                data={contentTypeDistribution}
-                dataKey="value"
-                nameKey="name"
-                innerRadius="55%"
-                outerRadius="90%"
-                paddingAngle={1}
-              >
-                {contentTypeDistribution.map((entry) => (
-                  <Cell key={entry.name} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(v, name) => [`${v}%`, name]} />
-            </PieChart>
-          </ResponsiveContainer>
+          </div>
         </div>
-        <ul className="shrink-0 space-y-2">
-          {contentTypeDistribution.map((entry) => (
-            <li
-              key={entry.name}
-              className="flex items-center gap-2 text-xs text-gray-600"
-            >
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: entry.color }}
-              />
-              {entry.name}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+      ))}
+    </dl>
   );
 }
-
-function AdsRankingLines() {
+function Grid({
+  headers,
+  rows,
+}: {
+  headers: string[];
+  rows: (string | number)[][];
+}) {
   return (
-    <div>
-      <h3 className="text-sm font-semibold text-gray-900">Ads Ranking</h3>
-      <div className="mt-3 h-64">
-        <ResponsiveContainer
-          width="100%"
-          height="100%"
-          initialDimension={{ width: 500, height: 256 }}
-        >
-          <LineChart
-            data={adsRankingLines}
-            margin={{ top: 4, right: 8, left: 0, bottom: 8 }}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke="#f3f4f6"
-            />
-            <XAxis
-              dataKey="month"
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              label={{
-                value: "Month",
-                position: "insideBottom",
-                offset: -4,
-                fontSize: 11,
-                fill: "#9ca3af",
-              }}
-              height={40}
-            />
-            <YAxis
-              tick={axisStyle}
-              axisLine={false}
-              tickLine={false}
-              width={44}
-              label={{
-                value: "Active users",
-                angle: -90,
-                position: "insideLeft",
-                fontSize: 11,
-                fill: "#9ca3af",
-              }}
-            />
-            <Tooltip />
-            <Line
-              type="monotone"
-              dataKey="sponsored"
-              stroke="#1d4ed8"
-              strokeWidth={2}
-              dot={false}
-            />
-            <Line
-              type="monotone"
-              dataKey="boosted"
-              stroke="#3b82f6"
-              strokeWidth={2}
-              dot={false}
-            />
-            <Line
-              type="monotone"
-              dataKey="organic"
-              stroke="#93c5fd"
-              strokeWidth={2}
-              dot={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
+    <div className="overflow-x-auto">
+      <table className="w-full whitespace-nowrap text-left text-sm">
+        <thead className="text-gray-500">
+          <tr>
+            {headers.map((h) => (
+              <th key={h} className="px-2 py-2 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r[0]} className="border-t border-divider">
+              {r.map((v, i) => (
+                <td key={i} className="px-2 py-3 tabular-nums">
+                  {typeof v === "number" ? number(v) : v}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
-
 export default function ReportPage() {
   const [country, setCountry] = useState("");
-  const [range, setRange] = useState<(typeof ranges)[number]>("30 days");
-  const [dateLabel, setDateLabel] = useState("Select dates");
-
+  const [range, setRange] = useState("30 days");
+  const [dates, setDates] = useState([iso(snapshot - 29 * day), iso(snapshot)]);
+  const [draft, setDraft] = useState(dates);
+  const [custom, setCustom] = useState(false);
+  const [start, end] = dates.map((d) => Date.parse(d));
+  const previousStart = start - (end - start + day);
+  const report = reportFor(start, end, country);
+  const previous =
+    previousStart >= firstDay
+      ? reportFor(previousStart, start - day, country)
+      : undefined;
+  const comparison = previous
+    ? dateText(previousStart) + " – " + dateText(start - day)
+    : "No full prior period available";
+  const period = dateText(start) + " – " + dateText(end);
+  const delta = (key: Metric) =>
+    change(report.metrics[key], previous?.metrics[key]);
+  const ranked = Object.values(groups)
+    .flat()
+    .map((key) => ({ key, d: delta(key) }))
+    .filter((x): x is { key: Metric; d: number } => x.d !== null)
+    .sort((a, b) => b.d - a.d);
+  const up = ranked.find((x) => x.d > 0),
+    down = ranked.findLast((x) => x.d < 0);
+  const backlogChange = report.metrics["Reports received"] - report.metrics["Reports resolved"];
+  const closingBacklog = report.metrics["Open at period end"];
+  const openingBacklog = closingBacklog - backlogChange;
+  const backlogSummary = backlogChange === 0
+    ? `Review backlog held steady at ${number(closingBacklog)}`
+    : `Review backlog ${backlogChange > 0 ? "grew" : "fell"} from ${number(openingBacklog)} to ${number(closingBacklog)}`;
+  const highlights = [
+    up
+      ? `${up.key} rose ${number(up.d)}%.`
+      : `${number(report.metrics["Posts published"])} posts published.`,
+    down
+      ? `${down.key} fell ${number(-down.d)}%.`
+      : `${number(report.metrics["New registrations"])} new registrations.`,
+    `${number(report.countQueue("Overdue reviews"))} reviews open longer than 48 hours.`,
+  ];
+  const regionalRows = report.regions.map((r) => {
+    const prev = previous?.regions.find((p) => p.region === r.region);
+    return [
+      r.region,
+      r.country,
+      r.posts,
+      deltaText(change(r.posts, prev?.posts)),
+      r.reports,
+      deltaText(change(r.reports, prev?.reports)),
+    ];
+  });
+  const exportRows: {
+    Section: string;
+    Metric: string;
+    Value: string | number;
+    Comparison: string;
+  }[] = [];
+  function add(
+    Section: string,
+    Metric: string,
+    Value: string | number,
+    Comparison = "",
+  ) {
+    exportRows.push({ Section, Metric, Value, Comparison });
+  }
+  add("Coverage", country || "All countries", period, comparison);
+  add("Coverage", "Sample data through", dateText(snapshot));
+  add("Period summary", "Review backlog", backlogSummary);
+  highlights.forEach((h) => add("Period summary", "Highlight", h));
+  Object.entries(groups).forEach(([group, keys]) =>
+    keys.forEach((k) => add(group, k, report.metrics[k], deltaText(delta(k)))),
+  );
+  report.content.forEach(([k, n]) => add("Published posts", k, n));
+  report.reasons.forEach((r) => add("Report reasons", r.reason, r.reports));
+  report.campaigns.forEach((c) => {
+    add(c.name, "Impressions", c.impressions);
+    add(c.name, "Clicks", c.clicks);
+    add(c.name, "CTR (%)", c.ctr);
+  });
+  regionalRows.forEach(([region, country, posts, p, reports, r]) => {
+    add(String(country) + " / " + region, "Posts", posts, String(p));
+    add(String(country) + " / " + region, "Reports", reports, String(r));
+  });
+  queueNames.forEach((name) => {
+    add("Needs attention", name, report.countQueue(name));
+    report.queues[name].forEach((r) =>
+      add(name, r.region + " #" + r.id, dateText(r.date), queueDetail(name, r)),
+    );
+  });
+  function stats(title: string) {
+    return (
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {groups[title].map((key) => {
+          const d = delta(key);
+          const color =
+            d === null || d === 0 || neutral.includes(key)
+              ? "text-gray-500"
+              : d < 0 === lowerIsBetter.includes(key)
+                ? "text-green-600"
+                : "text-red-600";
+          return (
+            <div key={key}>
+              <dt className="text-xs text-gray-500">{key}</dt>
+              <dd className="mt-1 text-xl font-semibold tabular-nums">
+                {number(report.metrics[key])}
+              </dd>
+              <dd className={"text-xs " + color}>{deltaText(d)}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    );
+  }
   return (
-    <main className="space-y-6 px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <main className="space-y-5 px-4 py-6 text-gray-900 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">Report</h1>
-          <p className="mt-1 text-sm text-gray-500">Track all analytics</p>
+          <h1 className="text-2xl font-semibold">Reports</h1>
+          <p className="text-sm text-gray-500">
+            Sample data updated {dateText(snapshot)} · UTC
+          </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex gap-2">
           <ChoiceDropdown
-            label="Choose country"
+            label="All countries"
+            options={countries}
             value={country}
-            options={["Nigeria"]}
             onChange={setCountry}
           />
           <ExportButton
-            rows={reportOverviewStats}
-            filename={"report"}
-            className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+            rows={exportRows}
+            filename={"report-" + (country || "all") + "-" + dates.join("-")}
           >
-            <Upload size={14} className="text-gray-500" />
-            Export
+            Export report
           </ExportButton>
         </div>
+      </header>
+      <div className="flex flex-wrap gap-1">
+        {[...Object.keys(ranges), "Custom dates"].map((label) => (
+          <button
+            key={label}
+            aria-pressed={range === label}
+            className={
+              "rounded-lg px-3 py-2 text-sm " +
+              (range === label
+                ? "bg-primary text-white"
+                : "border border-border bg-surface")
+            }
+            onClick={() => {
+              if (label === "Custom dates") {
+                setDraft(dates);
+                setCustom(!custom);
+                return;
+              }
+              setRange(label);
+              setCustom(false);
+              setDates([
+                iso(
+                  snapshot - (ranges[label as keyof typeof ranges] - 1) * day,
+                ),
+                iso(snapshot),
+              ]);
+            }}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-border bg-surface">
-          {ranges.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => setRange(r)}
-              className={cn(
-                "shrink-0 whitespace-nowrap px-3 py-1.5 text-sm border-r border-border last:border-r-0",
-                range === r
-                  ? "bg-gray-50 font-medium text-gray-900"
-                  : "text-gray-600 hover:bg-gray-50",
-              )}
+      {custom && (
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setDates(draft);
+            setRange("Custom dates");
+            setCustom(false);
+          }}
+        >
+          {["From", "Through"].map((label, i) => (
+            <label key={label} className="text-sm">
+              {label}
+              <input
+                className="block rounded border border-border p-2"
+                type="date"
+                required
+                min={i ? draft[0] : iso(firstDay)}
+                max={i ? iso(snapshot) : draft[1]}
+                value={draft[i]}
+                onChange={(e) =>
+                  setDraft(draft.map((v, j) => (i === j ? e.target.value : v)))
+                }
+              />
+            </label>
+          ))}
+          <button className="rounded bg-primary px-3 py-2 text-white">
+            Apply dates
+          </button>
+        </form>
+      )}
+      <section className="rounded-xl border border-blue-200 bg-blue-50 p-5">
+        <p className="text-sm font-medium">Period summary</p>
+        <h2 className="mt-2 text-2xl font-semibold">{backlogSummary}</h2>
+        <p className="mt-1 text-sm">{number(report.metrics["Reports received"])} reports received · {number(report.metrics["Reports resolved"])} resolved</p>
+        <p className="mt-1 text-sm">
+          {period} · {country || "All countries"}
+        </p>
+        <p className="mt-1 text-xs text-gray-600">
+          {previous ? "Compared with " : ""}
+          {comparison}
+        </p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-3">
+          {highlights.map((h) => (
+            <li className="border-l-2 border-blue-400 pl-3 font-medium" key={h}>
+              {h}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <Panel
+        title="Needs attention"
+        description={
+          "Open queues at the end of " +
+          dateText(end) +
+          ". Expand a queue to inspect its records."
+        }
+      >
+        <div className="space-y-1">
+          {queueNames.map((name) => (
+            <details
+              key={name}
+              className="rounded-lg border border-divider p-3"
             >
-              {r}
-            </button>
+              <summary className="cursor-pointer text-sm font-medium">
+                {name}{" "}
+                <span className="ml-2 rounded bg-amber-50 px-2 text-amber-700">
+                  {report.countQueue(name)}
+                </span>
+              </summary>
+              {report.queues[name].length ? (
+                <Grid
+                  headers={["Record", "Region", "Opened", "Details"]}
+                  rows={report.queues[name].map((r) => [
+                    "#" + r.id,
+                    r.region,
+                    dateText(r.date),
+                    queueDetail(name, r),
+                  ])}
+                />
+              ) : (
+                <p className="mt-2 text-sm">Queue is clear.</p>
+              )}
+            </details>
           ))}
         </div>
-        <DateRangePicker
-          label={dateLabel}
-          onApply={(s, e) => setDateLabel(`${fmt(s)} – ${fmt(e)}`)}
+      </Panel>
+      <Panel title="Platform activity">
+        {stats("Platform activity")}
+        <h3 className="mt-6 mb-3 text-sm font-semibold">
+          Published posts by format
+        </h3>
+        <Bars items={report.content} />
+      </Panel>
+      <Panel
+        title="Moderation health"
+        description="Resolution time averages the hours from receipt to closure for reports resolved during the period."
+      >
+        {stats("Moderation health")}
+        <h3 className="mt-6 mb-3 text-sm font-semibold">
+          Reports received by reason
+        </h3>
+        <Bars items={report.reasons.map((r) => [r.reason, r.reports])} />
+      </Panel>
+      <Panel
+        title="Advertising"
+        description="Campaigns ranked by click-through rate (clicks divided by impressions)."
+      >
+        {stats("Advertising")}
+        <div className="mt-5">
+          <Grid
+            headers={["Campaign", "Impressions", "Clicks", "CTR"]}
+            rows={report.campaigns.map((c) => [
+              c.name,
+              c.impressions,
+              c.clicks,
+              number(c.ctr) + "%",
+            ])}
+          />
+        </div>
+      </Panel>
+      <Panel
+        title="Government engagement"
+        description="Replies to questions received during the period, measured at period end. Response time averages the wait for answered questions."
+      >
+        {stats("Government engagement")}
+      </Panel>
+      <Panel
+        title="Regional breakdown"
+        description="Post and report counts with changes from the preceding period."
+      >
+        <Grid
+          headers={[
+            "State or region",
+            "Country",
+            "Posts",
+            "Post change",
+            "Reports",
+            "Report change",
+          ]}
+          rows={regionalRows}
         />
-      </div>
-
-      <Section title="Platform-wide Activity Overview">
-        <div className="grid grid-cols-4 gap-4">
-          {reportOverviewStats[0].map((s) => (
-            <StatCard key={s.label} stat={s} />
-          ))}
-        </div>
-        <div className="grid grid-cols-5 gap-4">
-          {reportOverviewStats[1].map((s, i) => (
-            <StatCard key={`${s.label}-${i}`} stat={s} />
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Posts Report Breakdown">
-        <div className="grid grid-cols-5 gap-4">
-          {postsBreakdownStats.map((s) => (
-            <StatCard key={s.label} stat={s} />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-6">
-          <ReportedPostsBars />
-          <ContentTypeDonut />
-        </div>
-      </Section>
-
-      <Section title="Advertisement Reports">
-        <div className="grid grid-cols-4 gap-4">
-          {advertisementStats.map((s) => (
-            <StatCard key={s.label} stat={s} />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-6">
-          <AdsRankingLines />
-          <ReportedPostsBars />
-        </div>
-      </Section>
-
-      <Section title="Elected Reps & Government Data">
-        <div className="grid grid-cols-3 gap-4">
-          {electedRepsStats.map((s) => (
-            <StatCard key={s.label} stat={s} />
-          ))}
-        </div>
-        <div className="grid grid-cols-2 gap-6">
-          <ReportedPostsBars />
-          <ContentTypeDonut />
-        </div>
-      </Section>
+      </Panel>
     </main>
   );
+}
+function queueDetail(
+  name: string,
+  r: ReturnType<typeof reportFor>["queues"]["Flagged ads"][number],
+) {
+  if (name === "Flagged ads") return r.campaign;
+  if (name === "Pending verifications") return "Verification request";
+  return number(r.reports) + " reports · " + r.reason;
 }

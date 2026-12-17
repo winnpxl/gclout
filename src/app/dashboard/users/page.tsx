@@ -218,7 +218,12 @@ export default function UsersPage() {
                   <td className="px-4 py-4 text-sm text-gray-600">
                     {user.lastLogin}
                   </td>
-                  <td className="relative px-4 py-4">
+                  <td
+                    className={cn(
+                      "relative px-4 py-4",
+                      menuFor === user.email && "z-50",
+                    )}
+                  >
                     <button
                       type="button"
                       aria-label={`Actions for ${user.name}`}

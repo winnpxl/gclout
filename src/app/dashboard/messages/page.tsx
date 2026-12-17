@@ -523,6 +523,7 @@ export default function MessagesPage() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               placeholder="send a message..."
+              style={{ backgroundColor: "transparent", outline: "none", boxShadow: "none" }}
               className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
             />
             <button
