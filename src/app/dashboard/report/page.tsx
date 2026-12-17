@@ -1,5 +1,14 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { ChoiceDropdown, ExportButton } from "@/components/ui/Interactions";
 import {
   change,
@@ -133,6 +142,80 @@ function Grid({
     </div>
   );
 }
+function BacklogTrend({
+  points,
+  hourly,
+}: {
+  points: ReturnType<typeof reportFor>["backlogTrend"];
+  hourly: boolean;
+}) {
+  const label = (value: number) =>
+    hourly ? new Date(value).toISOString().slice(11, 16) : dateText(value);
+  const peak = points.reduce((highest, point) =>
+    point.backlog > highest.backlog ? point : highest,
+  );
+  return (
+    <figure className="mt-5 rounded-lg border border-border bg-surface p-4">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="font-medium">
+          Open reports at {hourly ? "hour" : "day"} end
+        </span>
+        <span className="text-xs text-gray-600">
+          Peak of {number(peak.backlog)} · {label(peak.timestamp)}
+          {hourly && " UTC"}
+        </span>
+      </figcaption>
+      <div className="mt-3 h-40 min-w-0">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          initialDimension={{ width: 600, height: 160 }}
+        >
+          <AreaChart
+            data={points}
+            margin={{ left: 0, right: 12, top: 8, bottom: 0 }}
+            accessibilityLayer
+          >
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
+            <XAxis
+              dataKey="timestamp"
+              tickFormatter={label}
+              minTickGap={45}
+              tick={{ fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis
+              width={32}
+              allowDecimals={false}
+              tick={{ fontSize: 11 }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              labelFormatter={(v) => label(Number(v))}
+              contentStyle={{
+                backgroundColor: "var(--color-surface)",
+                borderColor: "var(--color-border)",
+              }}
+            />
+            <Area
+              dataKey="backlog"
+              name="Open reports"
+              type="stepAfter"
+              stroke="var(--color-primary)"
+              fill="var(--color-primary)"
+              fillOpacity={0.12}
+              strokeWidth={2}
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </figure>
+  );
+}
+
 export default function ReportPage() {
   const [country, setCountry] = useState("");
   const [range, setRange] = useState("30 days");
@@ -159,12 +242,14 @@ export default function ReportPage() {
     .sort((a, b) => b.d - a.d);
   const up = ranked.find((x) => x.d > 0),
     down = ranked.findLast((x) => x.d < 0);
-  const backlogChange = report.metrics["Reports received"] - report.metrics["Reports resolved"];
+  const backlogChange =
+    report.metrics["Reports received"] - report.metrics["Reports resolved"];
   const closingBacklog = report.metrics["Open at period end"];
   const openingBacklog = closingBacklog - backlogChange;
-  const backlogSummary = backlogChange === 0
-    ? `Review backlog held steady at ${number(closingBacklog)}`
-    : `Review backlog ${backlogChange > 0 ? "grew" : "fell"} from ${number(openingBacklog)} to ${number(closingBacklog)}`;
+  const backlogSummary =
+    backlogChange === 0
+      ? `Review backlog held steady at ${number(closingBacklog)}`
+      : `Review backlog ${backlogChange > 0 ? "grew" : "fell"} from ${number(openingBacklog)} to ${number(closingBacklog)}`;
   const highlights = [
     up
       ? `${up.key} rose ${number(up.d)}%.`
@@ -202,6 +287,14 @@ export default function ReportPage() {
   add("Coverage", country || "All countries", period, comparison);
   add("Coverage", "Sample data through", dateText(snapshot));
   add("Period summary", "Review backlog", backlogSummary);
+  report.backlogTrend.forEach((point) =>
+    add(
+      "Backlog trend",
+      new Date(point.timestamp).toISOString(),
+      point.backlog,
+      start === end ? "Hour end" : "Day end",
+    ),
+  );
   highlights.forEach((h) => add("Period summary", "Highlight", h));
   Object.entries(groups).forEach(([group, keys]) =>
     keys.forEach((k) => add(group, k, report.metrics[k], deltaText(delta(k)))),
@@ -336,7 +429,10 @@ export default function ReportPage() {
       <section className="rounded-xl border border-blue-200 bg-blue-50 p-5">
         <p className="text-sm font-medium">Period summary</p>
         <h2 className="mt-2 text-2xl font-semibold">{backlogSummary}</h2>
-        <p className="mt-1 text-sm">{number(report.metrics["Reports received"])} reports received · {number(report.metrics["Reports resolved"])} resolved</p>
+        <p className="mt-1 text-sm">
+          {number(report.metrics["Reports received"])} reports received ·{" "}
+          {number(report.metrics["Reports resolved"])} resolved
+        </p>
         <p className="mt-1 text-sm">
           {period} · {country || "All countries"}
         </p>
@@ -344,6 +440,7 @@ export default function ReportPage() {
           {previous ? "Compared with " : ""}
           {comparison}
         </p>
+        <BacklogTrend points={report.backlogTrend} hourly={start === end} />
         <ul className="mt-4 grid gap-3 md:grid-cols-3">
           {highlights.map((h) => (
             <li className="border-l-2 border-blue-400 pl-3 font-medium" key={h}>

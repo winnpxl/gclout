@@ -86,6 +86,30 @@ export function reportFor(start: number, end: number, country: string) {
   const cutoff = end + day;
   const closed = source.filter((r) => r.closed >= start && r.closed < cutoff);
   const open = source.filter((r) => r.date <= end && r.closed >= cutoff);
+  const interval = end === start ? day / 24 : day;
+  const buckets = Array.from(
+    { length: (cutoff - start) / interval },
+    (_, i) => ({
+      timestamp: start + i * interval,
+      received: 0,
+      resolved: 0,
+    }),
+  );
+  for (const row of rows) {
+    buckets[Math.floor((row.date - start) / interval)].received += row.reports;
+  }
+  for (const row of closed) {
+    buckets[Math.floor((row.closed - start) / interval)].resolved +=
+      row.reports;
+  }
+  let backlog = sum(
+    source.filter((r) => r.date < start && r.closed >= start),
+    (r) => r.reports,
+  );
+  const backlogTrend = buckets.map((bucket) => {
+    backlog += bucket.received - bucket.resolved;
+    return { ...bucket, backlog };
+  });
   const queues = {
     "Unresolved reports": open,
     "Overdue reviews": open.filter((r) => cutoff - r.date > 2 * day),
@@ -136,6 +160,7 @@ export function reportFor(start: number, end: number, country: string) {
       : 0,
   };
   return {
+    backlogTrend,
     hasData: !!rows.length,
     metrics,
     queues,
