@@ -24,6 +24,7 @@ import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/Ma
 import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
 import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { useRouter } from "next/navigation";
+import * as Popover from "@radix-ui/react-popover";
 import { useState } from "react";
 
 const statusStyles: Record<RequestStatus, string> = {
@@ -148,7 +149,7 @@ export default function RoleChangeRequestsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-divider">
-              {filtered.map((r, i) => (
+              {filtered.map((r) => (
                 <tr
                   key={r.id}
                   onClick={() => setReviewing(r)}
@@ -192,26 +193,26 @@ export default function RoleChangeRequestsPage() {
                     className="px-4 py-4"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    {/* Anchor the menu to the button so it opens next to it even when the table is scrolled sideways. */}
-                    <div className="relative inline-block">
+                    <Popover.Root
+                      open={menuFor === r.id}
+                      onOpenChange={(open) => setMenuFor(open ? r.id : null)}
+                    >
+                      <Popover.Trigger asChild>
                       <button
                         type="button"
                         aria-label={`Actions for ${r.id}`}
-                        onClick={() =>
-                          setMenuFor(menuFor === r.id ? null : r.id)
-                        }
                         className="text-gray-400 hover:text-gray-600"
                       >
                         <MoreVertical size={16} />
                       </button>
-                      {menuFor === r.id && (
-                        <div
-                          className={`absolute right-0 z-10 w-48 rounded-xl border border-border bg-surface py-1.5 shadow-lg ${
-                            // Open upwards on the last rows so the menu stays inside the table.
-                            i >= filtered.length - 2 && filtered.length > 3
-                              ? "bottom-7"
-                              : "top-7"
-                          }`}
+                      </Popover.Trigger>
+                      <Popover.Portal>
+                        <Popover.Content
+                          align="end"
+                          sideOffset={6}
+                          collisionPadding={12}
+                          onClick={(e) => e.stopPropagation()}
+                          className="z-[120] w-52 rounded-xl border border-border bg-surface p-1.5 text-gray-900 shadow-xl outline-none"
                         >
                           <button
                             type="button"
@@ -219,7 +220,7 @@ export default function RoleChangeRequestsPage() {
                               setMenuFor(null);
                               router.push(`/dashboard/users/${r.userId}`);
                             }}
-                            className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+                            className="flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                           >
                             <IdCard size={16} className="text-gray-500" /> View
                             profile
@@ -230,7 +231,7 @@ export default function RoleChangeRequestsPage() {
                               setMenuFor(null);
                               setReviewing(r);
                             }}
-                            className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+                            className="flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                           >
                             <ClipboardList
                               size={16}
@@ -246,7 +247,7 @@ export default function RoleChangeRequestsPage() {
                                   setMenuFor(null);
                                   setStatus(r.id, "Approved");
                                 }}
-                                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+                                className="flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
                                 <CircleCheck
                                   size={16}
@@ -260,16 +261,16 @@ export default function RoleChangeRequestsPage() {
                                   setMenuFor(null);
                                   setRejecting({ id: r.id, name: r.name });
                                 }}
-                                className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
+                                className="flex w-full items-center gap-3 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm text-gray-700 hover:bg-gray-50"
                               >
                                 <Ban size={16} className="text-gray-500" />{" "}
                                 Reject request
                               </button>
                             </>
                           )}
-                        </div>
-                      )}
-                    </div>
+                        </Popover.Content>
+                      </Popover.Portal>
+                    </Popover.Root>
                   </td>
                 </tr>
               ))}
