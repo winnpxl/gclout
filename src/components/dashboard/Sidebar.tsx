@@ -91,13 +91,14 @@ export function Sidebar() {
       />
       <aside
         id="dashboard-sidebar"
+        data-collapsed={collapsed ? "true" : "false"}
         style={{ backgroundColor: "var(--background)" }}
         className={cn(
           // Phones: off-screen drawer that slides in from the left.
           "fixed inset-y-0 left-0 z-50 flex w-64 flex-col overflow-y-auto border-r border-border bg-surface transition-transform duration-200",
           mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full",
           // Tablet and up: always-visible column, collapsible to icons.
-          "md:static md:z-auto md:min-h-screen md:shrink-0 md:translate-x-0 md:overflow-visible md:shadow-none md:transition-none",
+          "md:fixed md:inset-y-0 md:left-0 md:z-40 md:min-h-0 md:shrink-0 md:translate-x-0 md:overflow-y-auto md:shadow-none md:transition-none",
           collapsed ? "md:w-16" : "md:w-56"
         )}
       >
