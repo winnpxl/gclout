@@ -268,6 +268,15 @@ body {
 :root:not([data-theme="dark"]) :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
   background-color: #ffffff;
 }
+
+/* The desktop sidebar is fixed, so the content column fills the remaining
+   viewport and keeps its own scroll position. The collapsed state updates the
+   offset without requiring layout JavaScript. */
+@media (min-width: 768px) {
+  :root:has(#dashboard-sidebar[data-collapsed="true"]) .dashboard-content {
+    margin-left: 4rem;
+  }
+}
 :root:not([data-theme="dark"]) :where(input:disabled, select:disabled, textarea:disabled) {
   background-color: #f6f8fa;
   color: #59636e;
