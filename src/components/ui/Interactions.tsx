@@ -2,6 +2,8 @@
 
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { DotsThreeVerticalIcon } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import * as Dialog from "@radix-ui/react-dialog";
 import * as Popover from "@radix-ui/react-popover";
@@ -129,6 +131,29 @@ export function ChoiceDropdown({
   );
 }
 
+export function CountryMultiSelect({
+  selected,
+  options,
+  onChange,
+}: {
+  selected: string[];
+  options: string[];
+  onChange: (countries: string[]) => void;
+}) {
+  const allSelected = selected.length === options.length;
+  const label = selected.length === 0 || allSelected ? "All countries" : selected.length === 1 ? selected[0] : `${selected.length} countries`;
+  return (
+    <Popup label="Select countries" trigger={<button type="button" className={controlClass}>{label}<CaretDownIcon size={14} /></button>}>
+      <div className="space-y-2">
+        <p className="text-xs font-medium text-gray-500">Countries</p>
+        <label className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50"><input type="checkbox" checked={allSelected} onChange={(e) => onChange(e.target.checked ? options : [])} /> All countries</label>
+        {options.map((country) => <label key={country} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50"><input type="checkbox" checked={selected.includes(country)} onChange={(e) => onChange(e.target.checked ? [...selected, country] : selected.filter((item) => item !== country))} /> {country}</label>)}
+        {selected.length > 0 && <button type="button" onClick={() => onChange([])} className="pt-1 text-sm text-primary">{allSelected ? "Reset countries" : "Clear selection"}</button>}
+      </div>
+    </Popup>
+  );
+}
+
 export function FilterDropdown({
   fields,
 }: {
@@ -196,48 +221,77 @@ export function RecordActions({
   actions?: { label: string; onSelect: () => void }[];
 }) {
   const [open, setOpen] = useState(false);
+  const useDirectActions = actions.length === 0;
+  const actionButtonClass =
+    "rounded-lg p-2 text-gray-500 hover:bg-gray-50 hover:text-gray-700";
+  const directAction = (label: string, onSelect: () => void, Icon: typeof EyeIcon) => (
+    <button
+      key={label}
+      type="button"
+      aria-label={`${label} for ${title}`}
+      title={label}
+      onClick={onSelect}
+      className={actionButtonClass}
+    >
+      <Icon size={16} />
+    </button>
+  );
   return (
     <>
-      <Popup
-        label={`Actions for ${title}`}
-        trigger={
-          <button
-            type="button"
-            aria-label={`Actions for ${title}`}
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-50"
+      {useDirectActions ? (
+        <div className="flex items-center gap-1">
+          {directAction("View details", () => setOpen(true), EyeIcon)}
+          <ExportButton
+            rows={[record]}
+            filename={title}
+            aria-label={`Download record for ${title}`}
+            className={actionButtonClass}
           >
-            <DotsThreeVerticalIcon size={16} />
-          </button>
-        }
-      >
-        <Popover.Close asChild>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50"
-          >
-            View details
-          </button>
-        </Popover.Close>
-        <ExportButton
-          rows={[record]}
-          filename={title}
-          className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50"
-        >
-          Download record
-        </ExportButton>
-        {actions.map((action) => (
-          <Popover.Close asChild key={action.label}>
+            <DownloadSimpleIcon size={16} />
+          </ExportButton>
+        </div>
+      ) : (
+        <Popup
+          label={`Actions for ${title}`}
+          trigger={
             <button
               type="button"
-              onClick={action.onSelect}
+              aria-label={`Actions for ${title}`}
+              className={actionButtonClass}
+            >
+              <DotsThreeVerticalIcon size={16} />
+            </button>
+          }
+        >
+          <Popover.Close asChild>
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
               className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50"
             >
-              {action.label}
+              View details
             </button>
           </Popover.Close>
-        ))}
-      </Popup>
+          <ExportButton
+            rows={[record]}
+            filename={title}
+            className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50"
+          >
+            Download record
+          </ExportButton>
+          {actions.map((action) => (
+            <Popover.Close asChild key={action.label}>
+              <button
+                type="button"
+                onClick={action.onSelect}
+                className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50"
+              >
+                {action.label}
+              </button>
+            </Popover.Close>
+          ))}
+        </Popup>
+      )}
       <Modal title={title} open={open} onClose={() => setOpen(false)}>
         <dl className="divide-y divide-divider">
           {Object.entries(record)
@@ -381,11 +435,13 @@ export function ExportButton({
   filename = "export",
   children = "Export",
   className = controlClass,
+  "aria-label": ariaLabel,
 }: {
   rows: readonly object[];
   filename?: string;
   children?: ReactNode;
   className?: string;
+  "aria-label"?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<"csv" | "pdf">("csv");
@@ -412,6 +468,7 @@ export function ExportButton({
       <button
         type="button"
         className={className}
+        aria-label={ariaLabel}
         onClick={() => {
           setError("");
           setOpen(true);

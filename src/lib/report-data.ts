@@ -1,7 +1,6 @@
 // Dated demo records keep filters, comparisons and exports reproducible.
 export const day = 86_400_000;
-export const snapshot = Date.UTC(2026, 11, 17);
-export const firstDay = snapshot - 729 * day;
+export const todayUTC = () => Math.floor(Date.now() / day) * day;
 const places = [
   ["Nigeria", "Lagos"],
   ["Nigeria", "Kano"],
@@ -23,49 +22,53 @@ export const queueNames = [
   "Flagged ads",
 ] as const;
 export type QueueName = (typeof queueNames)[number];
-const records = Array.from({ length: 730 }, (_, i) =>
-  places.map(([country, region], j) => {
-    const date = firstDay + i * day;
-    const seed = (i * 37 + j * 13) % 97;
-    const cycle = Math.round(12 * Math.sin(i / 19 + j));
-    const posts = 45 + seed + cycle;
-    const petitions = seed % 4,
-      chronicles = seed % 3,
-      polls = seed % 8;
-    const media = Math.floor(posts * 0.31);
-    const impressions = posts * (25 + j);
-    const delay = (seed % 140) + 1;
-    return {
-      date,
-      country,
-      region,
-      posts,
-      registrations: 12 + (seed % 21) + cycle,
-      text: posts - media - petitions - chronicles - polls,
-      media,
-      petitions,
-      chronicles,
-      polls,
-      impressions,
-      clicks: Math.floor((impressions * (1 + (seed % 5))) / 100),
-      spend: Math.round(impressions * 0.007 * 100) / 100,
-      campaign: campaigns[(i + j) % campaigns.length],
-      reason: reasons[seed % reasons.length],
-      id: String(i * places.length + j + 1),
-      reports: 1 + (seed % 5),
-      closed: date + (delay * day) / 24,
-      delay,
-      verificationEnd: date + ((seed % 4) + 1) * day,
-      flagged: seed % 4 === 0,
-      flagEnd: date + ((seed % 3) + 1) * day,
-      reps: seed % 9 === 0 ? 1 : 0,
-      questions: 4 + (seed % 9),
-      answers: 3 + (seed % 2),
-      replyHours: 2 + (seed % 18),
-    };
-  }),
-).flat();
-type RecordRow = (typeof records)[number];
+function sampleRecords(snapshot: number) {
+  const firstDay = snapshot - 729 * day;
+  return Array.from({ length: 730 }, (_, i) =>
+    places.map(([country, region], j) => {
+      const date = firstDay + i * day;
+      const index = date / day;
+      const seed = (index * 37 + j * 13) % 97;
+      const cycle = Math.round(12 * Math.sin(index / 19 + j));
+      const posts = 45 + seed + cycle;
+      const petitions = seed % 4,
+        chronicles = seed % 3,
+        polls = seed % 8;
+      const media = Math.floor(posts * 0.31);
+      const impressions = posts * (25 + j);
+      const delay = (seed % 140) + 1;
+      return {
+        date,
+        country,
+        region,
+        posts,
+        registrations: 12 + (seed % 21) + cycle,
+        text: posts - media - petitions - chronicles - polls,
+        media,
+        petitions,
+        chronicles,
+        polls,
+        impressions,
+        clicks: Math.floor((impressions * (1 + (seed % 5))) / 100),
+        spend: Math.round(impressions * 0.007 * 100) / 100,
+        campaign: campaigns[(index + j) % campaigns.length],
+        reason: reasons[seed % reasons.length],
+        id: String(index * places.length + j + 1),
+        reports: 1 + (seed % 5),
+        closed: date + (delay * day) / 24,
+        delay,
+        verificationEnd: date + ((seed % 4) + 1) * day,
+        flagged: seed % 4 === 0,
+        flagEnd: date + ((seed % 3) + 1) * day,
+        reps: seed % 9 === 0 ? 1 : 0,
+        questions: 4 + (seed % 9),
+        answers: 3 + (seed % 2),
+        replyHours: 2 + (seed % 18),
+      };
+    }),
+  ).flat();
+}
+type RecordRow = ReturnType<typeof sampleRecords>[number];
 export const number = (v: number) =>
   v.toLocaleString("en-US", { maximumFractionDigits: 1 });
 export const dateText = (v: number) =>
@@ -80,26 +83,35 @@ const sum = (rows: RecordRow[], fn: (r: RecordRow) => number) =>
 export function change(value: number, previous?: number) {
   return previous ? (100 * (value - previous)) / previous : null;
 }
-export function reportFor(start: number, end: number, country: string) {
-  const source = records.filter((r) => !country || r.country === country);
+export function reportFor(
+  start: number,
+  end: number,
+  country: string | string[],
+  snapshot: number,
+) {
+  const records = sampleRecords(snapshot);
+  const selectedCountries = Array.isArray(country) ? country : country ? [country] : [];
+  const source = records.filter((r) => selectedCountries.length === 0 || selectedCountries.includes(r.country));
   const rows = source.filter((r) => r.date >= start && r.date <= end);
   const cutoff = end + day;
   const closed = source.filter((r) => r.closed >= start && r.closed < cutoff);
   const open = source.filter((r) => r.date <= end && r.closed >= cutoff);
+  const seriesStart = Math.max(start, snapshot - 729 * day);
   const interval = end === start ? day / 24 : day;
   const buckets = Array.from(
-    { length: (cutoff - start) / interval },
+    { length: Math.max(0, cutoff - seriesStart) / interval },
     (_, i) => ({
-      timestamp: start + i * interval,
+      timestamp: seriesStart + i * interval,
       received: 0,
       resolved: 0,
     }),
   );
   for (const row of rows) {
-    buckets[Math.floor((row.date - start) / interval)].received += row.reports;
+    buckets[Math.floor((row.date - seriesStart) / interval)].received +=
+      row.reports;
   }
   for (const row of closed) {
-    buckets[Math.floor((row.closed - start) / interval)].resolved +=
+    buckets[Math.floor((row.closed - seriesStart) / interval)].resolved +=
       row.reports;
   }
   let backlog = sum(
