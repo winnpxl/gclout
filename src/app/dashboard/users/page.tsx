@@ -5,7 +5,7 @@ import {
   RowSelection,
 } from "@/components/ui/Interactions";
 import {
-  ChoiceDropdown,
+  CountryMultiSelect,
   FilterDropdown,
   ExportButton,
 } from "@/components/ui/Interactions";
@@ -15,6 +15,7 @@ import {
   SuspendUserModal,
 } from "@/components/dashboard/modals";
 import { users as initialUsers, type UserStatus } from "@/lib/mock-data";
+import { countries as availableCountries } from "@/lib/report-data";
 import { cn } from "@/lib/utils";
 import { DotsThreeVerticalIcon as MoreVertical } from "@phosphor-icons/react/dist/ssr/DotsThreeVertical";
 import { MagnifyingGlassIcon as Search } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
@@ -53,7 +54,7 @@ export default function UsersPage() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
-  const [countryFilter, setCountryFilter] = useState("");
+  const [countryFilter, setCountryFilter] = useState<string[]>([]);
   const [userList, setUserList] = useState(initialUsers);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   const [modal, setModal] = useState<ModalState>(null);
@@ -70,7 +71,7 @@ export default function UsersPage() {
     (r) =>
       (!statusFilter || r.status === statusFilter) &&
       (!roleFilter || r.role === roleFilter) &&
-      (!countryFilter || (r.profile?.country ?? "Nigeria") === countryFilter),
+      (countryFilter.length === 0 || countryFilter.includes(r.profile?.country ?? "Nigeria")),
   );
 
   function setStatus(email: string, status: UserStatus) {
@@ -93,12 +94,7 @@ export default function UsersPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ChoiceDropdown
-            label="Choose country"
-            value={countryFilter}
-            options={["Nigeria"]}
-            onChange={setCountryFilter}
-          />
+          <CountryMultiSelect selected={countryFilter} options={availableCountries} onChange={setCountryFilter} />
           <FilterDropdown
             fields={[
               {

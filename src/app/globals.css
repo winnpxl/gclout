@@ -329,6 +329,38 @@ button:disabled {
   opacity: 0.5;
 }
 
+@keyframes loading-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes loading-progress {
+  0% { transform: translateX(-140%); }
+  100% { transform: translateX(280%); }
+}
+
+@keyframes loading-orbit {
+  to { transform: rotate(360deg); }
+}
+
+.loading-skeleton {
+  background: linear-gradient(100deg, var(--color-gray-100) 20%, color-mix(in srgb, var(--color-gray-200) 55%, var(--color-surface)) 45%, var(--color-gray-100) 70%);
+  background-size: 240% 100%;
+  animation: loading-shimmer 1.6s ease-in-out infinite;
+}
+
+.loading-progress {
+  animation: loading-progress 1.5s ease-in-out infinite;
+}
+
+.loading-orbit {
+  animation: loading-orbit 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-skeleton, .loading-progress, .loading-orbit { animation: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     scroll-behavior: auto !important;

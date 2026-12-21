@@ -112,9 +112,8 @@ it("opens row details in a dialog and closes with Escape", async () => {
     />,
   );
   await user.click(
-    screen.getByRole("button", { name: "Actions for Transaction 1" }),
+    screen.getByRole("button", { name: "View details for Transaction 1" }),
   );
-  await user.click(screen.getByRole("button", { name: "View details" }));
   expect(screen.getByRole("dialog").textContent).toContain("₦10,000");
   await user.keyboard("{Escape}");
   expect(screen.queryByRole("dialog")).toBeNull();

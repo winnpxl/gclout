@@ -1,5 +1,5 @@
 "use client";
-import { ChoiceDropdown, ExportButton } from "@/components/ui/Interactions";
+import { CountryMultiSelect, ExportButton } from "@/components/ui/Interactions";
 
 import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -12,6 +12,7 @@ import {
   TopCampaignsTable,
 } from "@/components/dashboard/tables";
 import { stats } from "@/lib/mock-data";
+import { countries as availableCountries } from "@/lib/report-data";
 import { cn } from "@/lib/utils";
 import { UploadSimpleIcon as Upload } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import Link from "next/link";
@@ -28,7 +29,7 @@ function fmt(d: Date) {
 }
 
 export default function DashboardPage() {
-  const [country, setCountry] = useState("");
+  const [countries, setCountries] = useState<string[]>([]);
   const [range, setRange] = useState<(typeof ranges)[number]>("30 days");
   const [dateLabel, setDateLabel] = useState("Select dates");
 
@@ -42,12 +43,7 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ChoiceDropdown
-            label="Choose country"
-            value={country}
-            options={["Nigeria"]}
-            onChange={setCountry}
-          />
+          <CountryMultiSelect selected={countries} options={availableCountries} onChange={setCountries} />
           <ExportButton
             rows={stats}
             filename={"dashboard"}
