@@ -8,7 +8,7 @@ export default function SplashPage() {
   const router = useRouter();
 
   useEffect(() => {
-    const t = setTimeout(() => router.replace("/login"), 5000);
+    const t = setTimeout(() => router.replace("/login"), 3000);
     return () => clearTimeout(t);
   }, [router]);
 

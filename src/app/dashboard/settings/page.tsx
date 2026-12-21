@@ -137,9 +137,9 @@ function SaveBar({ onSave, saved }: { onSave: () => void; saved: boolean }) {
 /* --------------------------------- Profile -------------------------------- */
 
 function ProfileTab() {
-  const [firstName, setFirstName] = useState("James");
-  const [lastName, setLastName] = useState("Akintaro");
-  const [email, setEmail] = useState("jakintaro@gclout.com");
+  const [firstName, setFirstName] = useState("Samuel");
+  const [lastName, setLastName] = useState("Oluwasegun");
+  const [email, setEmail] = useState("samuel.oluwasegun@gclout.com");
   const [photo, setPhoto] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -1081,7 +1081,7 @@ interface BillingRow {
 const billingRows: BillingRow[] = [
   {
     id: "BLO-9201",
-    payer: "James Akintaro",
+    payer: "Samuel Oluwasegun",
     type: "Candidate Application",
     amount: "₦10,000",
     review: "Rejected",
@@ -1511,7 +1511,7 @@ function SecurityTab() {
         <p className="mt-0.5 text-sm text-gray-500">
           We&apos;ll alert you via{" "}
           <span className="font-semibold text-gray-700">
-            jakintaro@gclout.com
+            samuel.oluwasegun@gclout.com
           </span>{" "}
           if there is any unusual activity on your account.
         </p>
@@ -1702,13 +1702,13 @@ export default function SettingsPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-semibold text-gray-900">
-              James Akintaro
+              Samuel Oluwasegun
             </h2>
             <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-gray-600">
               Super admin
             </span>
           </div>
-          <p className="text-sm text-gray-500">jakintaro@gclout.com</p>
+          <p className="text-sm text-gray-500">samuel.oluwasegun@gclout.com</p>
         </div>
       </div>
 
