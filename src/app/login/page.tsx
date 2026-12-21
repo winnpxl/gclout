@@ -81,7 +81,7 @@ export default function LoginPage() {
                   <span
                     id="testing-login-tip"
                     role="tooltip"
-                    className="pointer-events-none absolute left-0 top-full z-10 mt-2 hidden w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-800 shadow-sm group-hover:block group-focus-within:block"
+                    className="pointer-events-none absolute left-0 top-full z-10 mt-2 hidden w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-800 shadow-sm after:absolute after:-top-1.5 after:left-6 after:h-3 after:w-3 after:rotate-45 after:border-l after:border-t after:border-blue-200 after:bg-blue-50 group-hover:block group-focus-within:block"
                   >
                     This is still a testing version. Sign in using
                     <strong className="mx-1">test@gclout.com</strong> and
