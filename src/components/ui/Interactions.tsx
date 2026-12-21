@@ -367,6 +367,7 @@ export function useTableSelection(ids: string[]) {
         });
         return next;
       }),
+    clear: () => setSelected(new Set()),
   };
 }
 
