@@ -65,17 +65,29 @@ export default function LoginPage() {
                 >
                   Email
                 </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@gclout.com"
-                  autoFocus
-                  className={inputClasses}
-                />
+                <div className="group relative">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@gclout.com"
+                    autoFocus
+                    aria-describedby="testing-login-tip"
+                    className={inputClasses}
+                  />
+                  <span
+                    id="testing-login-tip"
+                    role="tooltip"
+                    className="pointer-events-none absolute left-0 top-full z-10 mt-2 hidden w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-800 shadow-sm after:absolute after:-top-1.5 after:left-6 after:h-3 after:w-3 after:rotate-45 after:border-l after:border-t after:border-blue-200 after:bg-blue-50 group-hover:block group-focus-within:block"
+                  >
+                    This is still a testing version. Sign in using
+                    <strong className="mx-1">test@gclout.com</strong> and
+                    password <strong className="ml-1">test</strong>.
+                  </span>
+                </div>
               </div>
             ) : (
               <div>
@@ -143,7 +155,7 @@ export default function LoginPage() {
                       reset.
                     </p>
                     <a
-                      href="mailto:jakintaro@gclout.com?subject=Account%20password%20reset"
+                      href="mailto:samuel.oluwasegun@gclout.com?subject=Account%20password%20reset"
                       className="text-primary"
                     >
                       Contact administrator

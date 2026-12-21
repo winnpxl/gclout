@@ -368,7 +368,7 @@ export const contentItems: ContentItem[] = [
     images: 4,
     analytics: sharedAnalytics,
     reports: [
-      { reporter: "James Akintaro", reason: "hate speech", date: "16/6/2025" },
+      { reporter: "Samuel Oluwasegun", reason: "hate speech", date: "16/6/2025" },
       { reporter: "Tobi Simakan", reason: "hate speech", date: "15/6/2025" },
     ],
     keywords: "nigeria democracy content post media",

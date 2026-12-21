@@ -50,7 +50,7 @@ export function Header() {
         <MobileMenuButton />
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-gray-900">
-            Hello, James
+            Hello, Samuel
           </h2>
           <p className="truncate text-xs text-gray-500">
             <LiveClock />
