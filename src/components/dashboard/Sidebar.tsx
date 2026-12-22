@@ -20,6 +20,8 @@ import {
 import { Logo } from "@/components/ui/Logo";
 import { cn } from "@/lib/utils";
 import { useMobileNav } from "@/components/dashboard/MobileNav";
+import { initials } from "@/lib/admin-profile";
+import type { AuthUser } from "@/lib/auth/contract";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: HomeIcon },
@@ -49,7 +51,7 @@ const navItems = [
 
 const STORAGE_KEY = "gclout-sidebar-collapsed";
 
-export function Sidebar() {
+export function Sidebar({ user }: { user: AuthUser }) {
   const pathname = usePathname();
   const [savedCollapsed, setCollapsed] = useState(false);
   const { open: mobileOpen, setOpen: setMobileOpen } = useMobileNav();
@@ -204,18 +206,18 @@ export function Sidebar() {
         >
           <span
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-primary"
-            title={collapsed ? "Samuel Oluwasegun" : undefined}
+            title={collapsed ? user.displayName : undefined}
           >
-            JA
+            {initials(user.displayName)}
           </span>
           {!collapsed && (
             <>
               <div className="flex-1 overflow-hidden leading-tight">
                 <div className="truncate text-sm font-medium text-gray-900">
-                  Samuel Oluwasegun
+                  {user.displayName}
                 </div>
                 <div className="truncate text-xs text-gray-500">
-                  samuel.oluwasegun@gclout.com
+                  {user.email}
                 </div>
               </div>
             </>

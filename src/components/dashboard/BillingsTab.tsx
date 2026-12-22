@@ -7,11 +7,7 @@ import {
   useTableSelection,
 } from "@/components/ui/Interactions";
 
-import {
-  billingRecords,
-  type BillingPaymentStatus,
-  type BillingReviewStatus,
-} from "@/lib/mock-data";
+import type { BillingPaymentStatus, BillingRecord, BillingReviewStatus } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
 import { ArrowsClockwiseIcon as RefreshCw } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { CheckIcon as Check } from "@phosphor-icons/react/dist/ssr/Check";
@@ -41,7 +37,7 @@ function PaymentPill({ status }: { status: BillingPaymentStatus }) {
   );
 }
 
-export function BillingsTab() {
+export function BillingsTab({ billingRecords }: { billingRecords: BillingRecord[] }) {
   const [query, setQuery] = useState("");
   const [reviewFilter, setReviewFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");

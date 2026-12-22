@@ -1,7 +1,7 @@
 "use client";
 import { DetailButton, Popup } from "@/components/ui/Interactions";
 
-import { politicians, users } from "@/lib/mock-data";
+import type { PublisherData } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
 import { ArrowLeftIcon as ArrowLeft } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { AtIcon as AtSign } from "@phosphor-icons/react/dist/ssr/At";
@@ -280,10 +280,12 @@ interface TaggedPerson {
 }
 
 function TagPeoplePanel({
+  people,
   initial,
   onBack,
   onSave,
 }: {
+  people: PublisherData["people"];
   initial: TaggedPerson[];
   onBack: () => void;
   onSave: (people: TaggedPerson[]) => void;
@@ -293,7 +295,7 @@ function TagPeoplePanel({
 
   const q = query.trim().toLowerCase();
   const results = q
-    ? users
+    ? people
         .filter(
           (u) =>
             u.name.toLowerCase().includes(q) &&
@@ -379,7 +381,7 @@ function ComposerToolbar({
   onAddImage: () => void;
   onTogglePoll: () => void;
   onEmoji: (emoji: string) => void;
-  onIntegrityPoll: () => void;
+  onIntegrityPoll?: () => void;
 }) {
   return (
     <div className="flex items-center gap-4 text-gray-500">
@@ -431,6 +433,7 @@ function ComposerToolbar({
       <button
         type="button"
         aria-label="Create integrity poll"
+        disabled={!onIntegrityPoll}
         onClick={onIntegrityPoll}
         className="hover:text-primary"
       >
@@ -460,14 +463,16 @@ export interface NewPost {
 }
 
 interface CreateContentModalProps {
+  people: PublisherData["people"];
   onClose: () => void;
   onPost: (post: NewPost) => void;
-  onIntegrityPoll: () => void;
+  onIntegrityPoll?: () => void;
 }
 
 type ComposerView = "main" | "description" | "tagPeople";
 
 export function CreateContentModal({
+  people,
   onClose,
   onPost,
   onIntegrityPoll,
@@ -543,6 +548,7 @@ export function CreateContentModal({
           />
         ) : view === "tagPeople" ? (
           <TagPeoplePanel
+            people={people}
             initial={tagged}
             onBack={() => setView("main")}
             onSave={(people) => {
@@ -794,11 +800,13 @@ function PollQuestion({
 }
 
 interface CreateIntegrityPollModalProps {
+  politicians: PublisherData["politicians"];
   onClose: () => void;
   onPost: (question: string) => void;
 }
 
 export function CreateIntegrityPollModal({
+  politicians,
   onClose,
   onPost,
 }: CreateIntegrityPollModalProps) {

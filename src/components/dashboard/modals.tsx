@@ -64,6 +64,31 @@ const fieldInput =
 const cancelBtn =
   "rounded-lg border border-control px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50";
 
+export function ConfirmActionModal({
+  title,
+  description,
+  confirmLabel,
+  onClose,
+  onConfirm,
+}: {
+  title: string;
+  description: string;
+  confirmLabel: string;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <ModalShell onClose={onClose} icon={<AlertOctagon size={22} className="text-amber-600" />} iconClass="bg-amber-50">
+      <h2 className="mt-4 text-lg font-semibold text-gray-900">{title}</h2>
+      <p className="mt-2 text-sm leading-relaxed text-gray-500">{description}</p>
+      <div className="mt-6 flex justify-end gap-3">
+        <button type="button" onClick={onClose} className={cancelBtn}>Cancel</button>
+        <button type="button" onClick={onConfirm} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700">{confirmLabel}</button>
+      </div>
+    </ModalShell>
+  );
+}
+
 interface SuspendUserModalProps {
   userName: string;
   onClose: () => void;

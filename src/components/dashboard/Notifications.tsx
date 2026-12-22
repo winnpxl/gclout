@@ -1,19 +1,13 @@
 "use client";
 
 import { Popup } from "@/components/ui/Interactions";
-import { roleChangeRequests, verificationRequests } from "@/lib/mock-data";
+import type { NotificationCounts } from "@/lib/repositories/models";
 import { BellIcon } from "@phosphor-icons/react/dist/ssr/Bell";
 import Link from "next/link";
 import { useState } from "react";
 
-export function Notifications() {
+export function Notifications({ pending, verifications }: NotificationCounts) {
   const [read, setRead] = useState(false);
-  const pending = roleChangeRequests.filter(
-    (r) => r.status === "Pending",
-  ).length;
-  const verifications = verificationRequests.filter(
-    (r) => r.status === "Pending",
-  ).length;
   return (
     <Popup
       label="Notifications"

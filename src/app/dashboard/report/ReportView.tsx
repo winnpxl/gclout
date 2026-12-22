@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { queuePaths } from "@/lib/report-queues";
-import { useState, type ReactNode } from "react";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import {
   Area,
   AreaChart,
@@ -14,23 +15,18 @@ import {
 import { CountryMultiSelect, ExportButton } from "@/components/ui/Interactions";
 import {
   change,
-  countries,
+  isoDate as iso,
   dateText,
   day,
   number,
   queueNames,
-  reportFor,
+  ranges,
+  type Report,
+  type ReportQuery,
+  type ReportRange,
   type Metric,
-} from "@/lib/report-data";
+} from "@/lib/reports";
 
-const ranges = {
-  "24 hours": 1,
-  "7 days": 7,
-  "30 days": 30,
-  "12 months": 365,
-  "All time": 730,
-};
-const iso = (date: number) => new Date(date).toISOString().slice(0, 10);
 const deltaText = (delta: number | null) =>
   delta === null ? "—" : (delta > 0 ? "+" : "") + number(delta) + "%";
 const groups: Record<string, Metric[]> = {
@@ -146,7 +142,7 @@ function BacklogTrend({
   points,
   hourly,
 }: {
-  points: ReturnType<typeof reportFor>["backlogTrend"];
+  points: Report["backlogTrend"];
   hourly: boolean;
 }) {
   const label = (value: number) =>
@@ -216,20 +212,37 @@ function BacklogTrend({
   );
 }
 
-export default function ReportView({ snapshot }: { snapshot: number }) {
+interface ReportViewProps {
+  countries: string[];
+  query: ReportQuery;
+  range: ReportRange;
+  report: Report;
+  previous?: Pick<Report, "metrics" | "regions">;
+}
+
+export default function ReportView({ countries, query, range, report, previous }: ReportViewProps) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [selection, setSelection] = useOptimistic({ countries: query.countries, range });
+  const { snapshot, start, end, countries: country } = query;
   const firstDay = snapshot - 729 * day;
-  const [country, setCountry] = useState<string[]>([]);
-  const [range, setRange] = useState("30 days");
-  const [dates, setDates] = useState([iso(snapshot - 29 * day), iso(snapshot)]);
+  const dates = [iso(start), iso(end)];
   const [draft, setDraft] = useState(dates);
   const [custom, setCustom] = useState(false);
-  const [start, end] = dates.map((d) => Date.parse(d));
   const previousStart = start - (end - start + day);
-  const report = reportFor(start, end, country, snapshot);
-  const previous =
-    previousStart >= firstDay
-      ? reportFor(previousStart, start - day, country, snapshot)
-      : undefined;
+
+  function applyFilters(nextRange: ReportRange, nextCountries: string[], nextDates = dates) {
+    const params = new URLSearchParams({ range: nextRange });
+    nextCountries.forEach((value) => params.append("country", value));
+    if (nextRange === "Custom dates") {
+      params.set("start", nextDates[0]);
+      params.set("end", nextDates[1]);
+    }
+    startTransition(() => {
+      setSelection({ countries: nextCountries, range: nextRange });
+      router.replace(`/dashboard/report?${params}`, { scroll: false });
+    });
+  }
   const comparison = previous
     ? dateText(previousStart) + " – " + dateText(start - day)
     : "No full prior period available";
@@ -258,7 +271,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
     down
       ? `${down.key} fell ${number(-down.d)}%.`
       : `${number(report.metrics["New registrations"])} new registrations.`,
-    `${number(report.countQueue("Overdue reviews"))} reviews open longer than 48 hours.`,
+    `${number(report.queueCounts["Overdue reviews"])} reviews open longer than 48 hours.`,
   ];
   const regionalRows = report.regions.map((r) => {
     const prev = previous?.regions.find((p) => p.region === r.region);
@@ -312,7 +325,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
     add(String(country) + " / " + region, "Reports", reports, String(r));
   });
   queueNames.forEach((name) => {
-    add("Needs attention", name, report.countQueue(name));
+    add("Needs attention", name, report.queueCounts[name]);
     report.queues[name].forEach((r) =>
       add(name, r.region + " #" + r.id, dateText(r.date), queueDetail(name, r)),
     );
@@ -342,7 +355,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
     );
   }
   return (
-    <main className="space-y-5 px-4 py-6 text-gray-900 sm:px-6">
+    <main aria-busy={pending} className="space-y-5 px-4 py-6 text-gray-900 sm:px-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">Reports</h1>
@@ -351,7 +364,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
           </p>
         </div>
         <div className="flex gap-2">
-          <CountryMultiSelect options={countries} selected={country} onChange={setCountry} />
+          <CountryMultiSelect options={countries} selected={selection.countries} onChange={(values) => applyFilters(selection.range, values)} />
           {report.hasData && (
             <ExportButton
               rows={exportRows}
@@ -366,10 +379,10 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
         {[...Object.keys(ranges), "Custom dates"].map((label) => (
           <button
             key={label}
-            aria-pressed={range === label}
+            aria-pressed={selection.range === label}
             className={
               "rounded-lg px-3 py-2 text-sm " +
-              (range === label
+              (selection.range === label
                 ? "bg-primary text-white"
                 : "border border-border bg-surface")
             }
@@ -379,14 +392,8 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
                 setCustom(!custom);
                 return;
               }
-              setRange(label);
               setCustom(false);
-              setDates([
-                iso(
-                  snapshot - (ranges[label as keyof typeof ranges] - 1) * day,
-                ),
-                iso(snapshot),
-              ]);
+              applyFilters(label as keyof typeof ranges, selection.countries);
             }}
           >
             {label}
@@ -398,8 +405,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
           className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            setDates(draft);
-            setRange("Custom dates");
+            applyFilters("Custom dates", selection.countries, draft);
             setCustom(false);
           }}
         >
@@ -434,8 +440,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
           <button
             className="mt-3 text-primary"
             onClick={() => {
-              setDates([iso(snapshot - 29 * day), iso(snapshot)]);
-              setRange("30 days");
+              applyFilters("30 days", selection.countries);
             }}
           >
             Show last 30 days
@@ -486,7 +491,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
                   <summary className="cursor-pointer text-sm font-medium">
                     {name}{" "}
                     <span className="ml-2 rounded bg-amber-50 px-2 text-amber-700">
-                      {report.countQueue(name)}
+                      {report.queueCounts[name]}
                     </span>
                   </summary>
                   {report.queues[name].length ? (
@@ -506,7 +511,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
                     className="inline-block px-2 py-3 text-sm font-medium text-primary"
                     href={{
                       pathname: queuePaths[name],
-                      query: { queue: name, country: country[0] ?? "", date: dates[1] },
+                      query: { queue: name, country, date: dates[1] },
                     }}
                   >
                     Open {name.toLowerCase()} queue →
@@ -578,7 +583,7 @@ export default function ReportView({ snapshot }: { snapshot: number }) {
 }
 function queueDetail(
   name: string,
-  r: ReturnType<typeof reportFor>["queues"]["Flagged ads"][number],
+  r: Report["queues"]["Flagged ads"][number],
 ) {
   if (name === "Flagged ads") return r.campaign;
   if (name === "Pending verifications") return "Verification request";

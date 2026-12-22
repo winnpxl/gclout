@@ -1,174 +1,22 @@
-"use client";
-import { DetailButton } from "@/components/ui/Interactions";
+import type { LoginNotice } from "@/lib/auth/contract";
+import { redirect } from "next/navigation";
+import { getAuthAdapter } from "@/lib/auth/provider";
+import { getAdminAccess } from "@/lib/auth/session";
+import LoginForm from "./LoginForm";
 
-import { Logo } from "@/components/ui/Logo";
-import { cn } from "@/lib/utils";
-import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
-import { EyeSlashIcon as EyeOff } from "@phosphor-icons/react/dist/ssr/EyeSlash";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string | string[] }>;
+}) {
+  const access = await getAdminAccess();
+  if (access.status === "authorized") redirect("/dashboard");
 
-type Step = "email" | "password";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const inputClasses = cn(
-  "w-full px-3 py-2 border border-control rounded text-sm bg-surface",
-  "text-gray-900 caret-gray-900",
-  "placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary",
-);
-
-export default function LoginPage() {
-  const router = useRouter();
-  const [step, setStep] = useState<Step>("email");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-
-  const canContinue =
-    step === "email" ? EMAIL_RE.test(email.trim()) : password.length > 0;
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!canContinue) return;
-    if (step === "email") {
-      setStep("password");
-    } else {
-      // TODO: submit credentials to the auth API
-      router.push("/dashboard");
-    }
+  const { reason } = await searchParams;
+  let notice: LoginNotice | null = access.status === "signed-out" ? null : access.status;
+  if (access.status === "signed-out" && (reason === "signed-out" || reason === "expired-session")) {
+    notice = reason;
   }
-
-  return (
-    <main className="min-h-screen flex flex-col items-center bg-surface">
-      <div className="pt-8">
-        <Logo className="h-9 w-auto" />
-      </div>
-
-      <div className="flex flex-1 flex-col items-center justify-center w-full">
-        <div className="w-full max-w-sm px-4">
-          <div className="text-center mb-6">
-            <h1 className="text-xl font-semibold text-gray-900">
-              Gclout Admin
-            </h1>
-            <p className="text-sm text-gray-500 mt-1">
-              Welcome, please enter your details
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-            {step === "email" ? (
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm text-gray-700 mb-1"
-                >
-                  Email
-                </label>
-                <div className="group relative">
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@gclout.com"
-                    autoFocus
-                    aria-describedby="testing-login-tip"
-                    className={inputClasses}
-                  />
-                  <span
-                    id="testing-login-tip"
-                    role="tooltip"
-                    className="pointer-events-none absolute left-0 top-full z-10 mt-2 hidden w-full rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-800 shadow-sm after:absolute after:-top-1.5 after:left-6 after:h-3 after:w-3 after:rotate-45 after:border-l after:border-t after:border-blue-200 after:bg-blue-50 group-hover:block group-focus-within:block"
-                  >
-                    This is still a testing version. Sign in using
-                    <strong className="mx-1">test@gclout.com</strong> and
-                    password <strong className="ml-1">test</strong>.
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="password" className="text-sm text-gray-700">
-                    Enter your password
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep("email");
-                      setPassword("");
-                    }}
-                    className="text-xs text-primary hover:underline"
-                  >
-                    {email}
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoFocus
-                    className={cn(inputClasses, "pr-10")}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={!canContinue}
-              className={cn(
-                "w-full py-2 rounded text-sm font-medium text-white bg-primary",
-                "hover:bg-blue-700 transition-colors",
-                "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary",
-              )}
-            >
-              Continue
-            </button>
-
-            <div className="text-center">
-              <DetailButton
-                title="Reset your password"
-                className="text-sm text-primary hover:underline"
-                content={
-                  <div className="space-y-4 text-sm text-gray-600">
-                    <p>
-                      Password recovery is not connected in this preview.
-                      Contact your workspace administrator to request an account
-                      reset.
-                    </p>
-                    <a
-                      href="mailto:samuel.oluwasegun@gclout.com?subject=Account%20password%20reset"
-                      className="text-primary"
-                    >
-                      Contact administrator
-                    </a>
-                  </div>
-                }
-              >
-                Forgot password?
-              </DetailButton>
-            </div>
-          </form>
-        </div>
-      </div>
-    </main>
-  );
+  if (access.status === "expired-session" && reason === "locked-account") notice = reason;
+  return <LoginForm notice={notice} hint={getAuthAdapter().loginHint} />;
 }

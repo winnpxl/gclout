@@ -5,13 +5,7 @@ import {
   RowSelection,
 } from "@/components/ui/Interactions";
 import { RecordActions } from "@/components/ui/Interactions";
-import {
-  awaitingReview,
-  topCampaigns,
-  type CampaignStatus,
-  type ReviewPriority,
-  type ReviewStatus,
-} from "@/lib/mock-data";
+import type { CampaignStatus, OverviewData, ReviewPriority, ReviewStatus } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
 
 const statusStyles: Record<ReviewStatus | CampaignStatus, string> = {
@@ -52,7 +46,7 @@ function Pagination() {
 const th = "px-4 py-3 text-left text-xs font-medium text-gray-500";
 const td = "px-4 py-3 text-sm text-gray-700";
 
-export function AwaitingReviewTable() {
+export function AwaitingReviewTable({ awaitingReview }: Pick<OverviewData, "awaitingReview">) {
   const selection = useTableSelection(awaitingReview.map((row) => row.id));
   return (
     <div className="rounded-xl border border-border bg-surface">
@@ -118,7 +112,7 @@ export function AwaitingReviewTable() {
   );
 }
 
-export function TopCampaignsTable() {
+export function TopCampaignsTable({ topCampaigns }: Pick<OverviewData, "topCampaigns">) {
   const selection = useTableSelection(topCampaigns.map((row) => row.campaign));
   return (
     <div className="rounded-xl border border-border bg-surface">

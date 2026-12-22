@@ -2,7 +2,7 @@
 import { ExportButton } from "@/components/ui/Interactions";
 
 import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
-import { userAnalytics } from "@/lib/mock-data";
+import type { UserAnalytics } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
 import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
 import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
@@ -36,7 +36,7 @@ interface AuthorInfo {
   avatar?: string;
 }
 
-export function UserAnalyticsTab({ author }: { author: AuthorInfo }) {
+export function UserAnalyticsTab({ author, userAnalytics }: { author: AuthorInfo; userAnalytics: UserAnalytics }) {
   const [range, setRange] = useState<(typeof ranges)[number]>("30 days");
   const [dateLabel, setDateLabel] = useState("Select dates");
 
