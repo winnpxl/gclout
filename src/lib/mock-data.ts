@@ -11,6 +11,7 @@ import type {
   AdminUser,
   BillingRecord,
   UserPost,
+  TownHallEvent,
   ContentAnalytics,
   ContentItem,
   AdminOwnPost,
@@ -122,6 +123,13 @@ export const users: AdminUser[] = [
   { id: "adaeze-adcorp", name: "Adaeze Nwachukwu", email: "adaeze@adcorp.ng", phone: "+234 802 334 7810", role: "Advertiser", status: "Active" as UserStatus, lastLogin: "Jun 10, 2025, 8:15", profile: { dateOfBirth: "February 14, 1987", country: "Nigeria", nationality: "Nigerian", state: "Lagos", ward: "Victoria Island", accountType: "Advertiser", partyAffiliation: "None", dateJoined: "January 10, 2024", joinedAs: "Advertiser" } as UserProfile },
 ];
 
+const stateBudgetTownHall: TownHallEvent = {
+  kind: "event",
+  title: "State Budget Q&A with Gov. Sanwo-Olu and DG Hamzat.",
+  host: "Jonathan Adebola",
+  when: "15th May at 8:30pm",
+};
+
 export const userPosts: UserPost[] = [
   {
     id: "post-1",
@@ -140,12 +148,7 @@ export const userPosts: UserPost[] = [
     likes: 247,
     comments: 247,
     shares: 18,
-    embed: {
-      kind: "event",
-      title: "State Budget Q&A with Gov. Sanwo-Olu and DG Hamzat.",
-      host: "Jonathan Adebola",
-      when: "15th May at 8:30pm",
-    },
+    embed: stateBudgetTownHall,
   },
   {
     id: "post-3",
@@ -353,7 +356,7 @@ export const adminPosts: AdminOwnPost[] = [
     text: "I need this petition to get to the highest of levels.",
     likes: 512,
     comments: 96,
-    hasEventEmbed: true,
+    event: stateBudgetTownHall,
   },
   {
     id: "gp-3",

@@ -424,7 +424,7 @@ export function ReminderButton() {
       type="button"
       aria-pressed={reminded}
       onClick={() => setReminded((value) => !value)}
-      className="rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-primary hover:bg-blue-50"
+      className="shrink-0 whitespace-nowrap rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-primary hover:bg-blue-100"
     >
       {reminded ? "Reminder set" : "Remind me"}
     </button>

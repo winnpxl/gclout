@@ -1,9 +1,6 @@
 "use client";
-import {
-  DetailButton,
-  RecordActions,
-  ReminderButton,
-} from "@/components/ui/Interactions";
+import { DetailButton, RecordActions } from "@/components/ui/Interactions";
+import { TownHallCard } from "@/components/dashboard/TownHallCard";
 
 import type { UserPost, PostModeration } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
@@ -11,7 +8,6 @@ import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/Car
 import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
 import { FlagIcon as Flag } from "@phosphor-icons/react/dist/ssr/Flag";
 import { ListBulletsIcon as List } from "@phosphor-icons/react/dist/ssr/ListBullets";
-import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
 import { ProhibitIcon as Ban } from "@phosphor-icons/react/dist/ssr/Prohibit";
 import { ScalesIcon as Scale } from "@phosphor-icons/react/dist/ssr/Scales";
 import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
@@ -65,32 +61,7 @@ function PostEmbed({
 }) {
   const imgH = compact ? "h-32" : "h-40";
   if (embed.kind === "event") {
-    return (
-      <div className="mt-3 overflow-hidden rounded-xl bg-blue-500 text-white">
-        <div className="px-4 py-3">
-          <div className="text-sm font-medium">{embed.title}</div>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-blue-100">
-            <Mic size={12} /> Hosted by {embed.host}
-          </div>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/event-audience.png"
-          alt=""
-          className={cn(
-            "mx-3 w-[calc(100%-1.5rem)] rounded-lg object-cover",
-            imgH,
-          )}
-        />
-        <div className="flex flex-wrap items-end justify-between gap-2 px-4 py-3">
-          <div>
-            <div className="text-xs text-blue-100">Coming Up</div>
-            <div className="text-sm font-medium">{embed.when}</div>
-          </div>
-          <ReminderButton />
-        </div>
-      </div>
-    );
+    return <TownHallCard event={embed} compact={compact} />;
   }
 
   if (embed.kind === "gallery") {

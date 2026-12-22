@@ -55,6 +55,13 @@ export interface BillingRecord {
 
 export type PostModeration = "Flagged" | "Taken down" | "Appealed" | null;
 
+export interface TownHallEvent {
+  kind: "event";
+  title: string;
+  host: string;
+  when: string;
+}
+
 export interface UserPost {
   id: string;
   moderation: PostModeration;
@@ -64,7 +71,7 @@ export interface UserPost {
   comments: number;
   shares: number;
   embed?:
-    | { kind: "event"; title: string; host: string; when: string }
+    | TownHallEvent
     | { kind: "gallery"; imageCount: number }
     | { kind: "petition"; title: string; description: string; signatures: string };
 }
@@ -123,7 +130,7 @@ export interface AdminOwnPost {
   text: string;
   likes: number;
   comments: number;
-  hasEventEmbed?: boolean;
+  event?: TownHallEvent;
   images?: string[];
   poll?: { options: string[]; duration: string };
 }

@@ -1,5 +1,6 @@
 "use client";
-import { RecordActions, ReminderButton } from "@/components/ui/Interactions";
+import { RecordActions } from "@/components/ui/Interactions";
+import { TownHallCard } from "@/components/dashboard/TownHallCard";
 
 import {
   CreateContentModal,
@@ -10,7 +11,6 @@ import {
 import type { AdminPostKind, PublisherData } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
 import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
-import { MicrophoneIcon as Mic } from "@phosphor-icons/react/dist/ssr/Microphone";
 import { PlusIcon as Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { SealCheckIcon as BadgeCheck } from "@phosphor-icons/react/dist/ssr/SealCheck";
 import { ThumbsUpIcon as ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
@@ -85,34 +85,6 @@ function PollCard({
         {voted !== null ? `${total} vote${total === 1 ? "" : "s"} · ` : ""}
         {voted !== null ? "Tap your choice again to undo · " : ""}
         Poll runs for {duration}
-      </div>
-    </div>
-  );
-}
-
-function EventEmbed() {
-  return (
-    <div className="mt-3 overflow-hidden rounded-xl bg-blue-500 text-white">
-      <div className="px-4 py-3">
-        <div className="text-sm font-medium">
-          State Budget Q&amp;A with Gov. Sanwo-Olu and DG Hamzat.
-        </div>
-        <div className="mt-1 flex items-center gap-1.5 text-xs text-blue-100">
-          <Mic size={12} /> Hosted by Jonathan Adebola
-        </div>
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/event-audience.png"
-        alt=""
-        className="mx-3 h-40 w-[calc(100%-1.5rem)] rounded-lg object-cover"
-      />
-      <div className="flex items-end justify-between px-4 py-3">
-        <div>
-          <div className="text-xs text-blue-100">Coming Up</div>
-          <div className="text-sm font-medium">15th May at 8:30pm</div>
-        </div>
-        <ReminderButton />
       </div>
     </div>
   );
@@ -256,7 +228,7 @@ export default function YourPostsView({ adminPosts, people, politicians }: Publi
               </div>
 
               <p className="mt-3 text-sm text-gray-700">{post.text}</p>
-              {post.hasEventEmbed && <EventEmbed />}
+              {post.event && <TownHallCard event={post.event} />}
               {post.images && post.images.length > 0 && (
                 <div
                   className={cn(
