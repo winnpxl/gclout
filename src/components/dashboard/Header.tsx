@@ -1,5 +1,7 @@
 "use client";
 
+import { SessionControls } from "./SessionControls";
+import type { NotificationCounts } from "@/lib/repositories/models";
 import { MobileMenuButton } from "@/components/dashboard/MobileNav";
 import { Notifications } from "@/components/dashboard/Notifications";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
@@ -40,7 +42,11 @@ function LiveClock() {
   );
 }
 
-export function Header() {
+export function Header({ displayName, recheckAfterMs, notifications }: {
+  displayName: string;
+  recheckAfterMs: number;
+  notifications: NotificationCounts;
+}) {
   return (
     <header
       style={{ backgroundColor: "var(--background)" }}
@@ -50,7 +56,7 @@ export function Header() {
         <MobileMenuButton />
         <div className="min-w-0">
           <h2 className="truncate text-lg font-semibold text-gray-900">
-            Hello, Samuel
+            Hello, {displayName.split(/\s+/)[0]}
           </h2>
           <p className="truncate text-xs text-gray-500">
             <LiveClock />
@@ -72,7 +78,8 @@ export function Header() {
           />
         </div>
         <ThemeToggle />
-        <Notifications />
+        <Notifications {...notifications} />
+        <SessionControls recheckAfterMs={recheckAfterMs} />
       </div>
     </header>
   );

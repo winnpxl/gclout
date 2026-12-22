@@ -1,11 +1,12 @@
 "use client";
 import { DetailButton } from "@/components/ui/Interactions";
 
-import type { ContentItem } from "@/lib/mock-data";
+import type { ContentItem } from "@/lib/repositories/models";
 import { ArchiveIcon as Archive } from "@phosphor-icons/react/dist/ssr/Archive";
 import { EyeIcon as Eye } from "@phosphor-icons/react/dist/ssr/Eye";
 import { PenIcon as PenLine } from "@phosphor-icons/react/dist/ssr/Pen";
 import { ShieldWarningIcon as ShieldAlert } from "@phosphor-icons/react/dist/ssr/ShieldWarning";
+import { WarningOctagonIcon as Warning } from "@phosphor-icons/react/dist/ssr/WarningOctagon";
 import { TrashIcon as Trash2 } from "@phosphor-icons/react/dist/ssr/Trash";
 import { XIcon as X } from "@phosphor-icons/react/dist/ssr/X";
 import { useState } from "react";
@@ -49,6 +50,7 @@ export function ContentDetailsModal({
 }: ContentDetailsModalProps) {
   const [commenting, setCommenting] = useState(false);
   const [comment, setComment] = useState("");
+  const [pendingAction, setPendingAction] = useState<"takedown" | "delete" | null>(null);
   const a = item.analytics;
 
   return (
@@ -247,7 +249,7 @@ export function ContentDetailsModal({
             </DetailButton>
             <button
               type="button"
-              onClick={() => onTakedown(item.id)}
+              onClick={() => setPendingAction("takedown")}
               className="flex items-center gap-2 text-sm text-gray-700 hover:text-gray-900"
             >
               <Archive size={15} /> Takedown post
@@ -272,7 +274,7 @@ export function ContentDetailsModal({
             </DetailButton>
             <button
               type="button"
-              onClick={() => onDelete(item.id)}
+              onClick={() => setPendingAction("delete")}
               className="flex items-center gap-2 text-sm font-medium text-red-600 hover:text-red-700"
             >
               <Trash2 size={15} /> Delete permanently
@@ -280,6 +282,46 @@ export function ContentDetailsModal({
           </div>
         </div>
       </div>
+      {pendingAction && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setPendingAction(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="content-action-title"
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 text-gray-900 shadow-xl"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-600">
+              <Warning size={22} />
+            </div>
+            <h2 id="content-action-title" className="mt-4 text-lg font-semibold">
+              {pendingAction === "delete" ? "Delete this content permanently?" : "Take down this post?"}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-gray-500">
+              {pendingAction === "delete"
+                ? "This permanently removes the content from the management list and cannot be undone. Confirm that you have reviewed the reports and moderation history."
+                : "This will close the post and remove it from active content. The action should be used only after reviewing the reports and moderation history."}
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button type="button" onClick={() => setPendingAction(null)} className="rounded-lg border border-control px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (pendingAction === "delete") onDelete(item.id);
+                  else onTakedown(item.id);
+                  setPendingAction(null);
+                }}
+                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700"
+              >
+                {pendingAction === "delete" ? "Delete permanently" : "Confirm takedown"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

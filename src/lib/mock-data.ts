@@ -1,3 +1,29 @@
+import "server-only";
+import type {
+  Role,
+  RoleApplication,
+  UserProfile,
+  TeamMember,
+  BillingRow,
+  ReviewStatus,
+  ReviewPriority,
+  UserStatus,
+  AdminUser,
+  BillingRecord,
+  UserPost,
+  ContentAnalytics,
+  ContentItem,
+  AdminOwnPost,
+  Politician,
+  Conversation,
+  ReportStat,
+  HelpCategory,
+  RequestStatus,
+  VerificationRequest,
+  AccreditationStatus,
+  CampaignStatus,
+} from "./repositories/models";
+
 export const stats = [
   { label: "Total Users", value: "142,891", change: "+12.5%", up: true, icon: "users" },
   { label: "Total Submitted Chronicles", value: "8,247", change: "+15.3%", up: true, icon: "file" },
@@ -27,8 +53,7 @@ export const contentDistribution = [
   { category: "Environment", count: 1800 },
   { category: "Social", count: 1400 },
 ];
-export type ReviewStatus = "Escalated" | "Under review" | "Pending";
-export type ReviewPriority = "High" | "Medium" | "Low";
+
 export const awaitingReview = [
   {
     id: "C-1923",
@@ -58,27 +83,6 @@ export const awaitingReview = [
     timestamp: "2025-06-13 09:10",
   },
 ];
-export type UserStatus = "Active" | "Suspended";
-export interface UserProfile {
-  dateOfBirth: string;
-  country: string;
-  nationality: string;
-  state: string;
-  ward: string;
-  accountType: string;
-  partyAffiliation: string;
-  dateJoined: string;
-  joinedAs: string;
-}
-
-export interface RoleApplication {
-  requestedRole: string;
-  submitted: string;
-  party?: string;
-  position?: string;
-  electionYear?: string;
-  membershipId?: string;
-}
 
 export const applicationStatement = `My fellow citizens of Tikistan, I stand before you today, not merely as a candidate for governorship, but as a fellow Nigerian, deeply invested in the prosperity and well-being of our beloved state. I have witnessed firsthand the challenges that plague our communities: the crippling poverty, the decaying infrastructure, the insecurity that casts a long shadow over our lives, and the pervasive lack of opportunity that stifles the potential of our youth. I understand your frustrations, your anxieties, and your yearning for a better future.
 
@@ -100,33 +104,6 @@ My administration will be guided by the following principles:
 
 I am not offering empty promises. I am offering a commitment, a commitment to work tirelessly, with integrity and dedication, to build a Tikistan where everyone has the opportunity to thrive. I understand the challenges ahead, but I am confident that together, we can overcome`;
 
-export interface AdminUser {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  role: string;
-  status: UserStatus;
-  lastLogin: string;
-  avatar?: string;
-  partyMember?: string;
-  pendingApplication?: RoleApplication;
-  profile: UserProfile;
-}
-
-export type BillingReviewStatus = "Approved" | "Pending" | "Rejected";
-export type BillingPaymentStatus = "Paid" | "Refunded";
-
-export interface BillingRecord {
-  id: string;
-  contentType: string;
-  duration: string;
-  amount: string;
-  reviewStatus: BillingReviewStatus;
-  paymentStatus: BillingPaymentStatus;
-  date: string;
-}
-
 export const billingRecords: BillingRecord[] = [
   { id: "AD20492", contentType: "Text & Image", duration: "5 days", amount: "₦7,000", reviewStatus: "Rejected", paymentStatus: "Refunded", date: "Dec 1, 2025" },
   { id: "AD20492", contentType: "Image-only", duration: "7 days", amount: "₦15,000", reviewStatus: "Pending", paymentStatus: "Paid", date: "Nov 1, 2025" },
@@ -144,20 +121,7 @@ export const users: AdminUser[] = [
   { id: "ugochi-dochie", name: "Ugochi Dochie", email: "ugoo@hotmail.com", phone: "+234 904 899 1379", role: "Page Admin", status: "Suspended" as UserStatus, lastLogin: "Jun 1, 2025, 9:30", profile: { dateOfBirth: "May 20, 1991", country: "Nigeria", nationality: "Nigerian", state: "Enugu", ward: "Nsukka", accountType: "Page Admin", partyAffiliation: "None", dateJoined: "November 8, 2023", joinedAs: "Admin" } as UserProfile },
   { id: "adaeze-adcorp", name: "Adaeze Nwachukwu", email: "adaeze@adcorp.ng", phone: "+234 802 334 7810", role: "Advertiser", status: "Active" as UserStatus, lastLogin: "Jun 10, 2025, 8:15", profile: { dateOfBirth: "February 14, 1987", country: "Nigeria", nationality: "Nigerian", state: "Lagos", ward: "Victoria Island", accountType: "Advertiser", partyAffiliation: "None", dateJoined: "January 10, 2024", joinedAs: "Advertiser" } as UserProfile },
 ];
-export type PostModeration = "Flagged" | "Taken down" | "Appealed" | null;
-export interface UserPost {
-  id: string;
-  moderation: PostModeration;
-  postedAgo: string;
-  text: string;
-  likes: number;
-  comments: number;
-  shares: number;
-  embed?:
-    | { kind: "event"; title: string; host: string; when: string }
-    | { kind: "gallery"; imageCount: number }
-    | { kind: "petition"; title: string; description: string; signatures: string };
-}
+
 export const userPosts: UserPost[] = [
   {
     id: "post-1",
@@ -255,51 +219,6 @@ export const userAnalytics = {
     lastLogin: "2 hours ago",
   },
 };
-
-export type ContentKind = "petition" | "text" | "media" | "poll";
-
-export interface ContentReport {
-  reporter: string;
-  reason: string;
-  date: string;
-}
-
-export interface ContentPollOption {
-  label: string;
-  pct: number;
-  votes: string;
-}
-
-export interface ContentAnalytics {
-  likes: string;
-  reposts: string;
-  comments: string;
-  shares: string;
-  detailsExpanded: string;
-  signatures: string;
-}
-
-export interface ContentItem {
-  id: string;
-  kind: ContentKind;
-  title: string;
-  description: string;
-  body: string;
-  author: string;
-  type: string;
-  metricLabel: string;
-  metricValue: string;
-  status: "Active" | "Under review" | "Closed";
-  date: string;
-  submittedOn: string;
-  hasCover?: boolean;
-  images?: number;
-  pollOptions?: ContentPollOption[];
-  pollTotalVotes?: string;
-  analytics: ContentAnalytics;
-  reports: ContentReport[];
-  keywords: string;
-}
 
 const sharedAnalytics: ContentAnalytics = {
   likes: "723,451",
@@ -418,20 +337,6 @@ export const contentItems: ContentItem[] = [
   },
 ];
 
-export type AdminPostKind = "post" | "media" | "poll" | "petition";
-
-export interface AdminOwnPost {
-  id: string;
-  kind: AdminPostKind;
-  postedAgo: string;
-  text: string;
-  likes: number;
-  comments: number;
-  hasEventEmbed?: boolean;
-  images?: string[];
-  poll?: { options: string[]; duration: string };
-}
-
 export const adminPosts: AdminOwnPost[] = [
   {
     id: "gp-1",
@@ -468,11 +373,6 @@ export const adminPosts: AdminOwnPost[] = [
   },
 ];
 
-export interface Politician {
-  name: string;
-  title: string;
-}
-
 export const politicians: Politician[] = [
   { name: "Bola Tinubu", title: "President, Federal Republic of Nigeria" },
   { name: "Balogun Abdullahi Oladipupo", title: "Senator, Lagos West" },
@@ -481,26 +381,6 @@ export const politicians: Politician[] = [
   { name: "Atiku Abubakar", title: "Former Vice President of Nigeria" },
   { name: "Aminu Tambuwal", title: "Senator, Sokoto South" },
 ];
-
-export interface ChatMessage {
-  id: string;
-  from: "you" | "them";
-  text: string;
-  time: string;
-  attachment?: { name: string; size: string };
-  reactions?: string[];
-}
-
-export interface Conversation {
-  id: string;
-  name: string;
-  role?: string;
-  timeAgo: string;
-  snippet: string;
-  unread: boolean;
-  typing?: boolean;
-  messages: ChatMessage[];
-}
 
 export const conversations: Conversation[] = [
   {
@@ -592,13 +472,6 @@ export const messageDirectory = [
   { name: "Bolanle Ojo", title: "Communications Director, Abuja FCT" },
 ];
 
-export interface ReportStat {
-  label: string;
-  value: string;
-  change: string;
-  up: boolean;
-}
-
 export const reportOverviewStats: ReportStat[][] = [
   [
     { label: "Total registered users", value: "617,142,891", change: "+12.5%", up: true },
@@ -674,14 +547,6 @@ export const adsRankingLines = [
   { month: "Dec", sponsored: 720, boosted: 500, organic: 360 },
 ];
 
-export interface HelpCategory {
-  id: string;
-  title: string;
-  description: string;
-  iconBg: string;
-  articles: string[];
-}
-
 export const helpCategories: HelpCategory[] = [
   {
     id: "user-guidelines",
@@ -725,7 +590,6 @@ export const helpCategories: HelpCategory[] = [
   },
 ];
 
-export type RequestStatus = "Pending" | "Approved" | "Rejected";
 export const roleChangeRequests = [
   { id: "RC-1041", userId: "rebecca-bashir", name: "Adaeze Okafor", email: "adaeze.ok@gmail.com", currentRole: "Citizen", requestedRole: "Elected Rep", reason: "Won local government chairmanship election", date: "Jun 9, 2025", status: "Pending" as RequestStatus },
   { id: "RC-1040", userId: "candice-woo", name: "Bolaji Adewale", email: "bolaji.a@outlook.com", currentRole: "Citizen", requestedRole: "Page Admin", reason: "Managing official party page", date: "Jun 8, 2025", status: "Pending" as RequestStatus },
@@ -734,16 +598,6 @@ export const roleChangeRequests = [
   { id: "RC-1033", userId: "david-olowookere", name: "Funke Alabi", email: "funke.alabi@hotmail.com", currentRole: "Citizen", requestedRole: "Elected Rep", reason: "Insufficient verification documents", date: "Jun 3, 2025", status: "Rejected" as RequestStatus },
   { id: "RC-1030", userId: "toyin-oyidamola", name: "Emeka Nwosu", email: "emeka.n@icloud.com", currentRole: "Page", requestedRole: "Page Admin", reason: "Taking over page management", date: "Jun 1, 2025", status: "Approved" as RequestStatus },
 ];
-export interface VerificationRequest {
-  id: string;
-  name: string;
-  email: string;
-  requestedRole: string;
-  party: string;
-  membershipId: string;
-  status: RequestStatus;
-  date: string;
-}
 
 export const verificationRequests: VerificationRequest[] = [
   { id: "VR-0392", name: "Adeola Uchemba", email: "adeola.u@gmail.com", requestedRole: "Party Member", party: "APC", membershipId: "Glopo0392", status: "Pending", date: "May 17th, 2025" },
@@ -753,7 +607,6 @@ export const verificationRequests: VerificationRequest[] = [
   { id: "VR-0380", name: "Blessing Adeyemi", email: "b.adeyemi@icloud.com", requestedRole: "Party Member", party: "NNPP", membershipId: "Glopo0380", status: "Rejected", date: "May 9th, 2025" },
 ];
 
-export type AccreditationStatus = "Accredited" | "Pending" | "Revoked";
 export const electionObservers = [
   { id: "EO-204", name: "Ngozi Umeh", organization: "YIAGA Africa", email: "n.umeh@yiaga.org", state: "Lagos", election: "2027 General Election", status: "Accredited" as AccreditationStatus },
   { id: "EO-203", name: "Tunde Bakare", organization: "Transition Monitoring Group", email: "t.bakare@tmg.ng", state: "Oyo", election: "2027 General Election", status: "Accredited" as AccreditationStatus },
@@ -762,7 +615,7 @@ export const electionObservers = [
   { id: "EO-195", name: "Blessing Chukwu", organization: "NDI Nigeria", email: "b.chukwu@ndi.org", state: "Anambra", election: "2025 Bye-Election", status: "Revoked" as AccreditationStatus },
   { id: "EO-192", name: "Ibrahim Sule", organization: "Situation Room", email: "i.sule@situationroom.ng", state: "Kaduna", election: "2027 General Election", status: "Pending" as AccreditationStatus },
 ];
-export type CampaignStatus = "Active" | "Completed";
+
 export const topCampaigns = [
   {
     campaign: "Political Campaign Q1 2024",
@@ -790,5 +643,177 @@ export const topCampaigns = [
     engagement: 15.2,
     clicks: "31,247",
     roi: "389%",
+  },
+];
+
+export const initialRoles: Role[] = [
+  {
+    name: "General user",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: true,
+  },
+  { name: "Page", viewUsers: true, editUsers: false, moderateContent: true },
+  {
+    name: "Party Member",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: true,
+  },
+  {
+    name: "Elected Representative",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: true,
+  },
+  {
+    name: "Candidate",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: false,
+  },
+  {
+    name: "Election Observer",
+    viewUsers: true,
+    editUsers: false,
+    moderateContent: false,
+  },
+];
+
+export const billingRows: BillingRow[] = [
+  {
+    id: "BLO-9201",
+    payer: "Samuel Oluwasegun",
+    type: "Candidate Application",
+    amount: "₦10,000",
+    review: "Rejected",
+    payment: "Refunded",
+    date: "Dec 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2961",
+    payer: "Progress Coalition",
+    type: "Advertisement",
+    amount: "₦30,000",
+    review: "Pending",
+    payment: "Paid",
+    date: "Nov 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2831",
+    payer: "Alex Okafor",
+    type: "Advertisement",
+    amount: "₦25,000",
+    review: "Pending",
+    payment: "Paid",
+    date: "Oct 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2709",
+    payer: "Better Nigeria Party",
+    type: "Advertisement",
+    amount: "₦50,000",
+    review: "Approved",
+    payment: "Dispute",
+    date: "Sep 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2610",
+    payer: "United Future Alliance",
+    type: "Candidate Application",
+    amount: "₦10,000",
+    review: "Approved",
+    payment: "Paid",
+    date: "Aug 1, 2025",
+  },
+  {
+    id: "GCL-TXN-2512",
+    payer: "Adebanke Group",
+    type: "Candidate Application",
+    amount: "₦10,000",
+    review: "Approved",
+    payment: "Paid",
+    date: "Jul 1, 2025",
+  },
+];
+
+export const notificationDefaults = [
+  {
+    id: "email",
+    label: "Email notifications",
+    description: "Receive account activity summaries by email.",
+    on: true,
+  },
+  {
+    id: "push",
+    label: "Push notifications",
+    description: "Get real-time alerts in your browser.",
+    on: true,
+  },
+  {
+    id: "weekly",
+    label: "Weekly report digest",
+    description: "A summary of platform analytics every Monday.",
+    on: true,
+  },
+  {
+    id: "security",
+    label: "Security alerts",
+    description: "Sign-in attempts and account changes. Recommended.",
+    on: true,
+  },
+  {
+    id: "product",
+    label: "Product updates",
+    description: "News about new admin features and improvements.",
+    on: false,
+  },
+];
+
+export const initialTeam: TeamMember[] = [
+  {
+    id: "tm-1",
+    name: "Olivia Rhye",
+    email: "olivia@example.com",
+    status: "Active",
+    role: "Sub admin",
+    addedOn: "Dec 1, 2024",
+    lastActive: "Dec 1, 2024",
+  },
+  {
+    id: "tm-2",
+    name: "Phoenix Baker",
+    email: "phoenix@example.com",
+    status: "Active",
+    role: "Super admin",
+    addedOn: "Nov 1, 2025",
+    lastActive: "Nov 1, 2025",
+  },
+  {
+    id: "tm-3",
+    name: "Lana Steiner",
+    email: "lana@example.com",
+    status: "Active",
+    role: "Sub admin",
+    addedOn: "Oct 1, 2025",
+    lastActive: "Oct 1, 2025",
+  },
+  {
+    id: "tm-4",
+    name: "Demi Wilkinson",
+    email: "demi@example.com",
+    status: "Offline",
+    role: "Sub admin",
+    addedOn: "Jul 1, 2025",
+    lastActive: "Jul 1, 2025",
+  },
+  {
+    id: "tm-5",
+    name: "Candice Wu",
+    email: "candice@example.com",
+    status: "Offline",
+    role: "Sub admin",
+    addedOn: "Jun 1, 2025",
+    lastActive: "Jun 1, 2025",
   },
 ];

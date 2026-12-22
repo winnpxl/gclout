@@ -5,7 +5,7 @@ import {
   ReminderButton,
 } from "@/components/ui/Interactions";
 
-import { userPosts, type PostModeration, type UserPost } from "@/lib/mock-data";
+import type { UserPost, PostModeration } from "@/lib/repositories/models";
 import { cn } from "@/lib/utils";
 import { CaretDownIcon as ChevronDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { ChatCircleIcon as MessageCircle } from "@phosphor-icons/react/dist/ssr/ChatCircle";
@@ -263,10 +263,12 @@ function PostCard({
 }
 
 export function UserContentTab({
+  userPosts,
   author,
   heading = "Uploaded posts",
 }: {
   author: AuthorInfo;
+  userPosts: UserPost[];
   heading?: string;
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All posts");

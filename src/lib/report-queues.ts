@@ -1,4 +1,4 @@
-import type { QueueName } from "./report-data";
+import type { QueueName } from "./reports";
 export const queuePaths: Record<QueueName, string> = {
   "Unresolved reports": "/dashboard/content/review",
   "Overdue reviews": "/dashboard/content/review",

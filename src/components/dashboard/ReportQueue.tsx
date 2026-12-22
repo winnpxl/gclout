@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  countries,
   dateText,
   day,
   queueNames,
-  reportFor,
   todayUTC,
-} from "@/lib/report-data";
+} from "@/lib/reports";
+import { getDashboardRepository } from "@/lib/repositories/server";
 import { queuePaths } from "@/lib/report-queues";
 
 export type QueueProps = {
@@ -17,11 +16,13 @@ export async function ReportQueue({
   searchParams,
   path,
 }: QueueProps & { path: string }) {
+  const repository = await getDashboardRepository();
+  const countries = await repository.listCountries();
   const params = await searchParams;
   const name = queueNames.find(
     (n) => queuePaths[n] === path && (!params.queue || n === params.queue),
   );
-  const country = params.country || "";
+  const country = Array.isArray(params.country) ? params.country : params.country ? [params.country] : [];
   const snapshot = todayUTC();
   const end =
     params.date === undefined
@@ -31,15 +32,15 @@ export async function ReportQueue({
         : NaN;
   if (
     !name ||
-    typeof country !== "string" ||
-    (country && !countries.includes(country)) ||
+    country.some((value) => !countries.includes(value)) ||
     !Number.isFinite(end) ||
     end % day !== 0 ||
     end > snapshot ||
     end < snapshot - 729 * day
   )
     notFound();
-  const rows = reportFor(end, end, country, snapshot).queues[name];
+  const report = await repository.getReport({ start: end, end, countries: country, snapshot });
+  const rows = report.queues[name];
   return (
     <main className="space-y-4 p-4 sm:p-6">
       <Link className="text-sm text-primary" href="/dashboard/report">
@@ -47,7 +48,7 @@ export async function ReportQueue({
       </Link>
       <h1 className="text-2xl font-semibold">{name}</h1>
       <p className="text-sm text-gray-500">
-        Sample queue · {country || "All countries"} · {dateText(end)} UTC
+        Sample queue · {country.join(", ") || "All countries"} · {dateText(end)} UTC
       </p>
       {rows.length ? (
         <ul className="divide-y divide-divider rounded-xl border border-border bg-surface">

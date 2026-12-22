@@ -11,7 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { contentDistribution, userGrowth } from "@/lib/mock-data";
+import type { OverviewData } from "@/lib/repositories/models";
 
 const axisStyle = { fontSize: 11, fill: "var(--chart-axis, #9ca3af)" };
 
@@ -19,7 +19,7 @@ function formatUsers(v: number) {
   return v === 0 ? "0" : `${Math.round(v / 1000)}k`;
 }
 
-export function UserGrowthChart() {
+export function UserGrowthChart({ userGrowth }: Pick<OverviewData, "userGrowth">) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <h3 className="text-sm font-semibold text-gray-900">User Growth</h3>
@@ -69,7 +69,7 @@ export function UserGrowthChart() {
   );
 }
 
-export function ContentDistributionChart() {
+export function ContentDistributionChart({ contentDistribution }: Pick<OverviewData, "contentDistribution">) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
       <h3 className="text-sm font-semibold text-gray-900">Content Distribution</h3>

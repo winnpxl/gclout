@@ -1,6 +1,7 @@
+import "server-only";
+import { day, type QueueName, type QueueRecord, type Report, type ReportQuery } from "./reports";
+
 // Dated demo records keep filters, comparisons and exports reproducible.
-export const day = 86_400_000;
-export const todayUTC = () => Math.floor(Date.now() / day) * day;
 const places = [
   ["Nigeria", "Lagos"],
   ["Nigeria", "Kano"],
@@ -15,13 +16,6 @@ const campaigns = [
   "Citizen survey",
 ];
 const reasons = ["Spam", "Harassment", "Misleading content"];
-export const queueNames = [
-  "Unresolved reports",
-  "Overdue reviews",
-  "Pending verifications",
-  "Flagged ads",
-] as const;
-export type QueueName = (typeof queueNames)[number];
 function sampleRecords(snapshot: number) {
   const firstDay = snapshot - 729 * day;
   return Array.from({ length: 730 }, (_, i) =>
@@ -69,28 +63,14 @@ function sampleRecords(snapshot: number) {
   ).flat();
 }
 type RecordRow = ReturnType<typeof sampleRecords>[number];
-export const number = (v: number) =>
-  v.toLocaleString("en-US", { maximumFractionDigits: 1 });
-export const dateText = (v: number) =>
-  new Date(v).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 const sum = (rows: RecordRow[], fn: (r: RecordRow) => number) =>
   rows.reduce((n, r) => n + fn(r), 0);
-export function change(value: number, previous?: number) {
-  return previous ? (100 * (value - previous)) / previous : null;
+function queueRecord({ id, date, country, region, reason, reports, campaign }: RecordRow): QueueRecord {
+  return { id, date, country, region, reason, reports, campaign };
 }
-export function reportFor(
-  start: number,
-  end: number,
-  country: string | string[],
-  snapshot: number,
-) {
+
+export function reportFor({ start, end, countries: selectedCountries, snapshot }: ReportQuery): Report {
   const records = sampleRecords(snapshot);
-  const selectedCountries = Array.isArray(country) ? country : country ? [country] : [];
   const source = records.filter((r) => selectedCountries.length === 0 || selectedCountries.includes(r.country));
   const rows = source.filter((r) => r.date >= start && r.date <= end);
   const cutoff = end + day;
@@ -123,18 +103,18 @@ export function reportFor(
     return { ...bucket, backlog };
   });
   const queues = {
-    "Unresolved reports": open,
-    "Overdue reviews": open.filter((r) => cutoff - r.date > 2 * day),
+    "Unresolved reports": open.map(queueRecord),
+    "Overdue reviews": open.filter((r) => cutoff - r.date > 2 * day).map(queueRecord),
     "Pending verifications": source.filter(
       (r) => r.date <= end && r.verificationEnd >= cutoff,
-    ),
+    ).map(queueRecord),
     "Flagged ads": source.filter(
       (r) => r.flagged && r.date <= end && r.flagEnd >= cutoff,
-    ),
+    ).map(queueRecord),
   };
   const countQueue = (name: QueueName) =>
     name === "Overdue reviews" || name === "Unresolved reports"
-      ? sum(queues[name], (r) => r.reports)
+      ? queues[name].reduce((total, row) => total + row.reports, 0)
       : queues[name].length;
   const impressions = sum(rows, (r) => r.impressions),
     clicks = sum(rows, (r) => r.clicks);
@@ -176,7 +156,12 @@ export function reportFor(
     hasData: !!rows.length,
     metrics,
     queues,
-    countQueue,
+    queueCounts: {
+      "Unresolved reports": countQueue("Unresolved reports"),
+      "Overdue reviews": countQueue("Overdue reviews"),
+      "Pending verifications": countQueue("Pending verifications"),
+      "Flagged ads": countQueue("Flagged ads"),
+    },
     content: [
       ["Text", texts],
       ["Media", media],
@@ -194,7 +179,7 @@ export function reportFor(
       }))
       .sort((a, b) => b.reports - a.reports),
     regions: places
-      .filter(([c]) => !country || c === country)
+      .filter(([c]) => selectedCountries.length === 0 || selectedCountries.includes(c))
       .map(([country, region]) => {
         const local = rows.filter((r) => r.region === region);
         return {
@@ -220,4 +205,3 @@ export function reportFor(
       .sort((a, b) => b.ctr - a.ctr),
   };
 }
-export type Metric = keyof ReturnType<typeof reportFor>["metrics"];
